@@ -45,9 +45,26 @@
     </script>
 
     <!-- Main Stylesheet -->
-    <link rel="stylesheet" href="style.css?v=2.2" />
+    <link rel="stylesheet" href="style.css?v=2.3" />
   </head>
-  <body>
+  <body class="splash-active">
+    <!-- Splash Screen (from CODEV) -->
+    <div class="app-splash" id="appSplash" aria-hidden="true">
+      <div class="app-splash-center">
+        <img src="images/logo.svg" alt="Table Hub Logo" class="app-splash-logo" />
+      </div>
+      <div class="app-splash-footer">
+        <span class="app-splash-from">from</span>
+        <img src="images/codev-brand.png" alt="CODEV" class="app-splash-codev" />
+      </div>
+    </div>
+    <script>
+      setTimeout(function () {
+        var s = document.getElementById('appSplash');
+        if (s) s.classList.add('hide');
+        document.body.classList.remove('splash-active');
+      }, 1400);
+    </script>
     <!-- ── Header ── -->
     <header class="app-header">
       <div class="header-inner">

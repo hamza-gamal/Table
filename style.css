@@ -1761,3 +1761,63 @@ html[dir="rtl"] .user-profile-dropdown { left: 0; }
   background: #1557b0;
   box-shadow: 0 3px 8px rgba(26, 115, 232, 0.45);
 }
+
+/*--------------------------- Splash Screen (from CODEV) -------------------------*/
+body.splash-active {
+  overflow: hidden !important;
+}
+body.splash-active header,
+body.splash-active .app-header {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+.app-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: #141416;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+.app-splash.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.app-splash-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.app-splash-logo {
+  width: 145px;
+  height: auto;
+  animation: appSplashPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.app-splash-footer {
+  padding-bottom: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.app-splash-from {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #525866;
+  letter-spacing: 0.6px;
+}
+.app-splash-codev {
+  height: 44px;
+  width: auto;
+  display: block;
+}
+@keyframes appSplashPop {
+  from { opacity: 0; transform: scale(0.86); }
+  to { opacity: 1; transform: scale(1); }
+}
