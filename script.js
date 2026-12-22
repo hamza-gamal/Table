@@ -358,16 +358,13 @@
   }
 
   let sheets = [];
-  let hasStoredSheets = false;
   try {
     const rawStr = localStorage.getItem("tablehub_sheets_v2");
     if (rawStr !== null) {
-      hasStoredSheets = true;
       const raw = JSON.parse(rawStr);
       if (Array.isArray(raw)) sheets = raw.map(normalizeSheet);
     }
   } catch {}
-  if (!hasStoredSheets && !sheets.length) sheets = [makeDefaultSheet("sh_1", "Grid 1")];
 
   let activeSheetId = localStorage.getItem("tablehub_active_sheet_v2") || (sheets[0]?.id || "");
   if (sheets.length && !sheets.some(s => s.id === activeSheetId)) activeSheetId = sheets[0].id;
@@ -483,7 +480,10 @@
     localStorage.setItem("tablehub_sheets_v2", JSON.stringify(sheets));
     localStorage.setItem("tablehub_active_sheet_v2", activeSheetId);
     localStorage.setItem("tablehub_view_mode", currentMode);
-    if (sync) window.TableCloudSync?.pushState();
+    if (sync) {
+      localStorage.setItem("tablehub_state_updated_at", String(Date.now()));
+      window.TableCloudSync?.pushState();
+    }
   }
 
   // Formula evaluation (Excel-compatible: SUM, AVERAGE, MIN, MAX, COUNT, COUNTA, ROUND, IF)
@@ -570,9 +570,13 @@
   }
 
   // View switching
-  function setViewMode(mode) {
+  function setViewMode(mode, sync = false) {
     currentMode = mode;
     localStorage.setItem("tablehub_view_mode", currentMode);
+    if (sync) {
+      localStorage.setItem("tablehub_state_updated_at", String(Date.now()));
+      window.TableCloudSync?.pushState();
+    }
     document.getElementById("navAllTablesBtn")?.classList.toggle("active", mode === "all");
     document.getElementById("navStarredBtn")?.classList.toggle("active", mode === "starred");
 
@@ -1505,13 +1509,13 @@
   document.getElementById("emptyHeroCreateBtn")?.addEventListener("click", () => createNewSheet());
 
   document.getElementById("navAllTablesBtn")?.addEventListener("click", () => {
-    setViewMode("all");
+    setViewMode("all", true);
     sidebar.classList.remove("open");
     sidebarOverlay.classList.remove("active");
   });
-  document.getElementById("railAllTablesBtn")?.addEventListener("click", () => setViewMode("all"));
+  document.getElementById("railAllTablesBtn")?.addEventListener("click", () => setViewMode("all", true));
   document.getElementById("navStarredBtn")?.addEventListener("click", () => {
-    setViewMode("starred");
+    setViewMode("starred", true);
     sidebar.classList.remove("open");
     sidebarOverlay.classList.remove("active");
   });
@@ -1705,6 +1709,8 @@
         sidebar.style.flexBasis = `${lastValidW}px`;
         document.body.classList.add("sidebar-collapsed");
         localStorage.setItem("tablehub_sidebar_collapsed", "true");
+        localStorage.setItem("tablehub_state_updated_at", String(Date.now()));
+        window.TableCloudSync?.pushState();
         updateHandlePosition();
         return;
       }
@@ -1723,6 +1729,8 @@
       sidebar.style.width = `${w}px`;
       sidebar.style.flexBasis = `${w}px`;
       localStorage.setItem("tablehub_sidebar_width", String(w));
+      localStorage.setItem("tablehub_state_updated_at", String(Date.now()));
+      window.TableCloudSync?.pushState();
       updateHandlePosition();
     };
     sidebarResizeHandle.addEventListener("pointerup", finish);
@@ -1735,11 +1743,15 @@
   document.getElementById("sidebarCollapseBtn")?.addEventListener("click", () => {
     document.body.classList.add("sidebar-collapsed");
     localStorage.setItem("tablehub_sidebar_collapsed", "true");
+    localStorage.setItem("tablehub_state_updated_at", String(Date.now()));
+    window.TableCloudSync?.pushState();
     updateHandlePosition();
   });
   document.getElementById("railExpandBtn")?.addEventListener("click", () => {
     document.body.classList.remove("sidebar-collapsed");
     localStorage.setItem("tablehub_sidebar_collapsed", "false");
+    localStorage.setItem("tablehub_state_updated_at", String(Date.now()));
+    window.TableCloudSync?.pushState();
     updateHandlePosition();
   });
   document.getElementById("mobileMenuBtn")?.addEventListener("click", () => {
@@ -1840,8 +1852,16 @@
   });
   document.getElementById("closeSettingsModalBtn")?.addEventListener("click", () => { settingsModal.hidden = true; });
   settingsModal?.addEventListener("click", e => { if (e.target === settingsModal) settingsModal.hidden = true; });
-  document.getElementById("themeToggleBtn")?.addEventListener("click", () => { applyTheme(theme === "dark" ? "light" : "dark"); window.TableCloudSync?.pushState(); });
-  document.getElementById("langToggleBtn")?.addEventListener("click", () => { applyLanguage(lang === "en" ? "ar" : "en"); window.TableCloudSync?.pushState(); });
+  document.getElementById("themeToggleBtn")?.addEventListener("click", () => {
+    applyTheme(theme === "dark" ? "light" : "dark");
+    localStorage.setItem("tablehub_state_updated_at", String(Date.now()));
+    window.TableCloudSync?.pushState();
+  });
+  document.getElementById("langToggleBtn")?.addEventListener("click", () => {
+    applyLanguage(lang === "en" ? "ar" : "en");
+    localStorage.setItem("tablehub_state_updated_at", String(Date.now()));
+    window.TableCloudSync?.pushState();
+  });
 
   // Auth UI + Note 2-Step Auth Modal (Google / Email / Phone OTP) & Profile Popover
   const authModal = document.getElementById("authModal");
@@ -1890,7 +1910,10 @@
       if (nameEl) nameEl.textContent = displayName;
       if (statusEl) statusEl.textContent = connected ? t("syncedCloud") : t("syncing");
       if (settingsSyncDesc) settingsSyncDesc.textContent = connected ? t("syncedCloudDesc") : t("syncing");
-      dotEl?.classList.toggle("online", Boolean(connected));
+      if (dotEl) {
+        dotEl.hidden = false;
+        dotEl.classList.toggle("online", Boolean(connected));
+      }
       document.getElementById("updName").textContent = displayName;
       document.getElementById("updEmail").textContent = user.email || user.phoneNumber || "";
       if (updBadge) {
@@ -1912,7 +1935,10 @@
       if (nameEl) nameEl.textContent = t("localGuest");
       if (statusEl) statusEl.textContent = t("localOnly");
       if (settingsSyncDesc) settingsSyncDesc.textContent = t("localOnlyDesc");
-      dotEl?.classList.remove("online");
+      if (dotEl) {
+        dotEl.classList.remove("online");
+        dotEl.hidden = true;
+      }
       document.getElementById("updName").textContent = t("localGuest");
       document.getElementById("updEmail").textContent = t("localOnly");
       if (updBadge) updBadge.hidden = true;
@@ -2110,14 +2136,24 @@
   window.addEventListener("tablehub:sync-status", e => updateAuthUI(e.detail?.user || null, Boolean(e.detail?.connected)));
   window.addEventListener("tablehub:cloud-updated", () => {
     try {
-      const raw = JSON.parse(localStorage.getItem("tablehub_sheets_v2") || "null");
-      if (Array.isArray(raw)) sheets = raw.map(normalizeSheet);
+      const raw = JSON.parse(localStorage.getItem("tablehub_sheets_v2") || "[]");
+      sheets = Array.isArray(raw) ? raw.map(normalizeSheet) : [];
       activeSheetId = localStorage.getItem("tablehub_active_sheet_v2") || (sheets[0]?.id || "");
       if (sheets.length && !sheets.some(s => s.id === activeSheetId)) activeSheetId = sheets[0].id;
+      else if (!sheets.length) activeSheetId = "";
     } catch {}
+    const collapsed = localStorage.getItem("tablehub_sidebar_collapsed") === "true";
+    document.body.classList.toggle("sidebar-collapsed", collapsed);
+    const savedW = Number(localStorage.getItem("tablehub_sidebar_width") || 260);
+    if (savedW >= 248) {
+      sidebar.style.width = `${savedW}px`;
+      sidebar.style.flexBasis = `${savedW}px`;
+    }
+    updateHandlePosition();
+    currentMode = localStorage.getItem("tablehub_view_mode") || "editor";
     applyTheme(localStorage.getItem("table_hub_theme") || "dark");
     applyLanguage(localStorage.getItem("table_hub_lang") || "en");
-    setViewMode(currentMode);
+    setViewMode(currentMode, false);
   });
 
   function updateLiveClock() {

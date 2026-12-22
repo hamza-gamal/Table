@@ -365,12 +365,32 @@ body[data-theme="light"] .category-collapse-btn:hover { color: #09090b; }
 .sheet-nav-row:hover .sheet-more-btn { display: inline-flex; }
 .sheet-more-btn:hover { background: var(--bg-main); color: var(--text-main); }
 
-/* Sidebar Footer + Note Profile Popover */
+/* Sidebar Footer + Note ambient upward fade glow (no harsh border line!) */
+.sidebar-scroll-nav {
+  padding-bottom: 24px;
+}
 .sidebar-footer {
   position: relative;
-  padding: 10px;
-  border-top: 1px solid var(--border-light);
+  z-index: 3;
+  padding: 10px 10px 12px;
+  background: var(--bg-sidebar);
+  border-top: 0;
   flex-shrink: 0;
+}
+.sidebar-footer::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: 40px;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--bg-sidebar) 14%, rgba(9, 9, 11, 0.72) 56%, transparent 100%);
+  box-shadow: inset 0 -14px 20px -14px rgba(255, 255, 255, 0.08);
+}
+body[data-theme="light"] .sidebar-footer::before {
+  background: linear-gradient(to top, var(--bg-sidebar) 16%, rgba(248, 249, 250, 0.76) 56%, transparent 100%);
+  box-shadow: inset 0 -14px 20px -14px rgba(15, 23, 42, 0.06);
 }
 .profile-btn {
   width: 100%;
@@ -383,9 +403,12 @@ body[data-theme="light"] .category-collapse-btn:hover { color: #09090b; }
   align-items: center;
   gap: 10px;
   text-align: start;
-  transition: background 0.15s ease;
+  transition: background 0.16s ease, box-shadow 0.18s ease;
 }
-.profile-btn:hover { background: var(--bg-hover); }
+.profile-btn:hover {
+  background: var(--bg-hover);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.04);
+}
 .profile-avatar {
   width: 34px;
   height: 34px;
