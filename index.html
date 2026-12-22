@@ -37,7 +37,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <link rel="stylesheet" href="style.css?v=7.1" />
+    <link rel="stylesheet" href="style.css?v=7.2" />
   </head>
   <body class="splash-active" data-theme="dark">
     <!-- Splash Screen (unified with Codev Note) -->
@@ -327,42 +327,6 @@
       </main>
     </div>
 
-    <!-- New Grid Chooser Modal -->
-    <div class="modal-backdrop" id="newGridModal" hidden>
-      <div class="modal-card new-grid-modal-card" role="dialog" aria-modal="true" aria-labelledby="newGridModalTitle">
-        <div class="modal-header">
-          <h3 id="newGridModalTitle" data-i18n="chooseGridType">Choose Grid Type</h3>
-          <button type="button" class="modal-close-btn" id="newGridCloseBtn" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <div class="new-grid-choices">
-          <button type="button" class="ng-choice-card" data-grid-tpl="blank">
-            <span class="ng-icon"><img src="images/logo.svg?v=7" alt="" /></span>
-            <div class="ng-info">
-              <strong data-i18n="tplBlankTitle">Blank Grid</strong>
-              <small data-i18n="tplBlankDesc">Standard empty 6 × 4 interactive grid</small>
-            </div>
-            <i class="fa-solid fa-chevron-right ng-arrow"></i>
-          </button>
-          <button type="button" class="ng-choice-card" data-grid-tpl="compact">
-            <span class="ng-icon"><i class="fa-solid fa-table-cells-large"></i></span>
-            <div class="ng-info">
-              <strong data-i18n="tplCompactTitle">Quick Grid</strong>
-              <small data-i18n="tplCompactDesc">Focused 4 × 3 clean grid</small>
-            </div>
-            <i class="fa-solid fa-chevron-right ng-arrow"></i>
-          </button>
-          <button type="button" class="ng-choice-card" data-grid-tpl="weekly">
-            <span class="ng-icon"><i class="fa-regular fa-calendar-check"></i></span>
-            <div class="ng-info">
-              <strong data-i18n="tplWeeklyTitle">Weekly Days Grid</strong>
-              <small data-i18n="tplWeeklyDesc">Saturday to Friday with auto-highlighted today</small>
-            </div>
-            <i class="fa-solid fa-chevron-right ng-arrow"></i>
-          </button>
-        </div>
-      </div>
-    </div>
-
     <!-- Grid Item Context Menu (for sidebar ... & overview ...) -->
     <div class="context-popover" id="sheetContextMenu" hidden role="menu">
       <button type="button" class="ctx-item" id="ctxRenameSheetBtn"><i class="fa-solid fa-pen"></i> <span data-i18n="renameGrid">Rename grid</span></button>
@@ -381,9 +345,13 @@
           <span data-i18n="insertMenu">Insert</span>
           <i class="fa-solid fa-chevron-right ctx-chevron"></i>
         </button>
-        <button type="button" class="ctx-item" data-cell-act="copyCell">
+        <button type="button" class="ctx-item" id="ctxCopyCellBtn" data-cell-act="copyCell">
           <i class="fa-regular fa-copy"></i>
-          <span data-i18n="copyCell">Copy</span>
+          <span id="ctxCopyLabel" data-i18n="copyCell">Copy</span>
+        </button>
+        <button type="button" class="ctx-item" id="ctxQuickClearBtn" data-cell-act="clearCell" hidden>
+          <i class="fa-solid fa-eraser"></i>
+          <span id="ctxQuickClearLabel" data-i18n="clearCell">Clear cells</span>
         </button>
         <div class="upd-divider"></div>
         <button type="button" class="ctx-item danger" id="ctxOpenDeleteBtn">
@@ -413,21 +381,6 @@
         <button type="button" class="ctx-item" data-cell-act="clearFormat"><i class="fa-solid fa-droplet-slash"></i> <span data-i18n="clearFormat">Clear formatting</span></button>
         <button type="button" class="ctx-item danger" data-cell-act="deleteRow"><i class="fa-regular fa-trash-can"></i> <span data-i18n="deleteRow">Delete row</span></button>
         <button type="button" class="ctx-item danger" data-cell-act="deleteCol"><i class="fa-regular fa-trash-can"></i> <span data-i18n="deleteCol">Delete column</span></button>
-      </div>
-    </div>
-
-    <!-- Confirm Non-Empty Row/Col Delete Modal -->
-    <div class="modal-backdrop" id="confirmDeleteModal" hidden>
-      <div class="modal-card confirm-modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmDeleteTitle">
-        <div class="modal-header">
-          <h3 id="confirmDeleteTitle" data-i18n="confirmDeleteTitle">Delete non-empty data?</h3>
-          <button type="button" class="modal-close-btn" id="confirmDeleteCloseBtn" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <p class="modal-desc" id="confirmDeleteDesc" data-i18n="confirmDeleteDesc">This row or column contains saved values. Delete it anyway?</p>
-        <div class="account-actions">
-          <button type="button" class="secondary-btn" id="confirmDeleteCancelBtn" data-i18n="cancel">Cancel</button>
-          <button type="button" class="danger-btn" id="confirmDeleteProceedBtn" data-i18n="confirmDeleteBtn">Delete</button>
-        </div>
       </div>
     </div>
 
@@ -652,6 +605,6 @@
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
     <script src="firebase-table.js?v=7.0"></script>
-    <script src="script.js?v=7.1"></script>
+    <script src="script.js?v=7.2"></script>
   </body>
 </html>

@@ -261,15 +261,17 @@ body[data-theme="light"] .new-sheet-action .square-pen-icon { color: #475569; }
   height: 22px;
   border: 0;
   border-radius: 6px;
-  background: transparent;
+  background: transparent !important;
   color: var(--text-subtle);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.72rem;
-  transition: transform 0.18s ease, background 0.15s ease;
+  font-size: 0.75rem;
+  opacity: 0.72;
+  transition: transform 0.18s ease, color 0.15s ease, opacity 0.15s ease;
 }
-.category-collapse-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+.category-collapse-btn:hover { background: transparent !important; color: #ffffff; opacity: 1; }
+body[data-theme="light"] .category-collapse-btn:hover { color: #09090b; }
 .category-collapse-btn[aria-expanded="false"] i { transform: rotate(-90deg); }
 
 .nav-item {
@@ -1172,6 +1174,8 @@ body[data-theme="light"] .sheet-card-frame { box-shadow: 0 10px 28px rgba(15, 23
 .sheet-cell.range-bottom { --rb: inset 0 -2px 0 var(--primary); }
 .sheet-cell.range-left { --rl: inset 2px 0 0 var(--primary); }
 .sheet-cell.range-right { --rr: inset -2px 0 0 var(--primary); }
+html[dir="rtl"] .sheet-cell.range-left { --rl: inset -2px 0 0 var(--primary); }
+html[dir="rtl"] .sheet-cell.range-right { --rr: inset 2px 0 0 var(--primary); }
 .sheet-cell.is-selected {
   outline: 2px solid var(--primary);
   outline-offset: -2px;

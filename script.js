@@ -640,7 +640,7 @@
             <span>${escapeHtml(t("newGrid"))}</span>
           </button>
         </div>`;
-      document.getElementById("emptyCreateTableBtn")?.addEventListener("click", openNewGridModal);
+      document.getElementById("emptyCreateTableBtn")?.addEventListener("click", () => createNewSheet());
       return;
     }
 
@@ -985,39 +985,61 @@
     if (cellMenuDelete) cellMenuDelete.hidden = view !== "delete";
   }
 
+  async function copySelectionToClipboard(sheet) {
+    if (!sheet) return;
+    const { rMin, rMax, cMin, cMax } = getRange();
+    const lines = [];
+    for (let rr = rMin; rr <= rMax; rr++) {
+      const colsArr = [];
+      for (let cc = cMin; cc <= cMax; cc++) colsArr.push(evalCell(sheet, rr, cc));
+      lines.push(colsArr.join("\t"));
+    }
+    const text = lines.join("\n");
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        throw new Error("no-clipboard");
+      }
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch {}
+      ta.remove();
+    }
+    showToast(t("copied"));
+  }
+
   sheetTbody.addEventListener("contextmenu", e => {
     const td = e.target.closest("td.sheet-cell");
     if (!td) return;
     e.preventDefault();
     const r = Number(td.dataset.r), c = Number(td.dataset.c);
-    const { rMin, rMax, cMin, cMax } = getRange();
-    if (r < rMin || r > rMax || c < cMin || c > cMax) setSingleSelection(r, c);
+    const curRange = getRange();
+    if (r < curRange.rMin || r > curRange.rMax || c < curRange.cMin || c > curRange.cMax) setSingleSelection(r, c);
     cellContextCoords = { r, c };
     refreshSelectionClasses();
+
+    const { rMin, rMax, cMin, cMax } = getRange();
+    const selCount = (rMax - rMin + 1) * (cMax - cMin + 1);
+    const isMulti = selCount > 1;
+    const copyLabelEl = document.getElementById("ctxCopyLabel");
+    const quickClearBtn = document.getElementById("ctxQuickClearBtn");
+    const quickClearLabel = document.getElementById("ctxQuickClearLabel");
+    if (copyLabelEl) copyLabelEl.textContent = isMulti ? `${t("copyCell")} (${selCount})` : t("copyCell");
+    if (quickClearBtn) quickClearBtn.hidden = !isMulti;
+    if (quickClearLabel) quickClearLabel.textContent = isMulti ? `${t("clearCell")} (${selCount})` : t("clearCell");
+
     setCellMenuView("main");
     cellContextMenu.hidden = false;
     const x = Math.min(e.clientX, window.innerWidth - 225);
-    const y = Math.min(e.clientY, window.innerHeight - 210);
+    const y = Math.min(e.clientY, window.innerHeight - 230);
     cellContextMenu.style.left = `${x}px`;
     cellContextMenu.style.top = `${y}px`;
-  });
-
-  // Smart Confirm Modal for deleting non-empty rows/cols (empty deletes immediately + Undo toast!)
-  const confirmDeleteModal = document.getElementById("confirmDeleteModal");
-  let pendingDeleteAction = null;
-  function requestConfirmIfNonEmpty(hasData, onProceed) {
-    if (!hasData) { onProceed(); return; }
-    pendingDeleteAction = onProceed;
-    confirmDeleteModal.hidden = false;
-  }
-  document.getElementById("confirmDeleteProceedBtn")?.addEventListener("click", () => {
-    confirmDeleteModal.hidden = true;
-    if (pendingDeleteAction) { const fn = pendingDeleteAction; pendingDeleteAction = null; fn(); }
-  });
-  [document.getElementById("confirmDeleteCancelBtn"), document.getElementById("confirmDeleteCloseBtn")]
-    .forEach(b => b?.addEventListener("click", () => { confirmDeleteModal.hidden = true; pendingDeleteAction = null; }));
-  confirmDeleteModal?.addEventListener("click", e => {
-    if (e.target === confirmDeleteModal) { confirmDeleteModal.hidden = true; pendingDeleteAction = null; }
   });
 
   cellContextMenu?.addEventListener("click", async e => {
@@ -1030,50 +1052,46 @@
     if (!btn || !cellContextCoords) return;
     const act = btn.dataset.cellAct;
     const s = getActiveSheet();
+    if (!s) return;
     const { r, c } = cellContextCoords;
+    const { rMin, rMax, cMin, cMax } = getRange();
     cellContextMenu.hidden = true;
     setCellMenuView("main");
 
     if (act === "copyCell") {
-      try {
-        const { rMin, rMax, cMin, cMax } = getRange();
-        const lines = [];
-        for (let rr = rMin; rr <= rMax; rr++) {
-          const colsArr = [];
-          for (let cc = cMin; cc <= cMax; cc++) colsArr.push(evalCell(s, rr, cc));
-          lines.push(colsArr.join("\t"));
-        }
-        await navigator.clipboard.writeText(lines.join("\n"));
-        showToast(t("copied"));
-      } catch {}
+      await copySelectionToClipboard(s);
       return;
     }
 
     if (act === "deleteRow" && s.data.length > 1) {
-      const hasData = s.data[r]?.some(v => String(v || "").trim() !== "");
-      requestConfirmIfNonEmpty(hasData, () => {
-        pushUndo();
-        s.data.splice(r, 1);
-        s.rowHeaders.splice(r, 1);
+      pushUndo();
+      let delStart = rMin;
+      let delCount = rMax - rMin + 1;
+      if (s.data.length - delCount < 1) delCount = s.data.length - 1;
+      if (delCount > 0) {
+        s.data.splice(delStart, delCount);
+        s.rowHeaders.splice(delStart, delCount);
         if (selected.r >= s.data.length) setSingleSelection(s.data.length - 1, selected.c);
         saveState();
         renderGrid();
         showToast(t("rowRemoved"), true);
-      });
+      }
       return;
     }
     if (act === "deleteCol" && s.data[0].length > 1) {
-      const hasData = s.data.some(row => String(row[c] || "").trim() !== "");
-      requestConfirmIfNonEmpty(hasData, () => {
-        pushUndo();
-        s.data.forEach(row => row.splice(c, 1));
-        s.colWidths.splice(c, 1);
-        s.colHeaders.splice(c, 1);
+      pushUndo();
+      let delStart = cMin;
+      let delCount = cMax - cMin + 1;
+      if (s.data[0].length - delCount < 1) delCount = s.data[0].length - 1;
+      if (delCount > 0) {
+        s.data.forEach(row => row.splice(delStart, delCount));
+        s.colWidths.splice(delStart, delCount);
+        s.colHeaders.splice(delStart, delCount);
         if (selected.c >= s.data[0].length) setSingleSelection(selected.r, s.data[0].length - 1);
         saveState();
         renderGrid();
         showToast(t("colRemoved"), true);
-      });
+      }
       return;
     }
 
@@ -1187,14 +1205,13 @@
       if (!sheetContextMenu.hidden) sheetContextMenu.hidden = true;
       if (!cellContextMenu.hidden) { cellContextMenu.hidden = true; setCellMenuView("main"); }
       if (fxPopover && !fxPopover.hidden) { fxPopover.hidden = true; fxToggleBtn?.classList.remove("active"); }
-      if (confirmDeleteModal && !confirmDeleteModal.hidden) { confirmDeleteModal.hidden = true; pendingDeleteAction = null; }
       if (!railPopover.hidden) railPopover.hidden = true;
       return;
     }
     if (editingCell || currentMode !== "editor") return;
     const tag = document.activeElement?.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA") return;
-    if (!document.getElementById("settingsModal").hidden || !document.getElementById("authModal").hidden || !searchModal.hidden || !confirmDeleteModal.hidden) return;
+    if (!document.getElementById("settingsModal").hidden || !document.getElementById("authModal").hidden || !searchModal.hidden) return;
 
     const s = getActiveSheet();
     const maxR = s.data.length - 1;
@@ -1210,14 +1227,7 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "i") { e.preventDefault(); document.getElementById("italicBtn").click(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c") {
       e.preventDefault();
-      const { rMin, rMax, cMin, cMax } = getRange();
-      const lines = [];
-      for (let rr = rMin; rr <= rMax; rr++) {
-        const colsArr = [];
-        for (let cc = cMin; cc <= cMax; cc++) colsArr.push(evalCell(s, rr, cc));
-        lines.push(colsArr.join("\t"));
-      }
-      navigator.clipboard?.writeText(lines.join("\n")).then(() => showToast(t("copied"))).catch(() => {});
+      copySelectionToClipboard(s);
       return;
     }
 
@@ -1416,22 +1426,20 @@
   });
   document.getElementById("delRowBtn")?.addEventListener("click", () => {
     const s = getActiveSheet();
-    if (s.data.length <= 1) return;
+    if (!s || s.data.length <= 1) return;
     const removedRow = s.data.length - 1;
-    const hadData = s.data[removedRow]?.some(v => String(v || "").trim() !== "");
-    requestConfirmIfNonEmpty(hadData, () => {
-      pushUndo();
-      s.data.pop();
-      s.rowHeaders.pop();
-      Object.keys(s.formats || {}).forEach(k => { if (Number(k.split(",")[0]) >= removedRow) delete s.formats[k]; });
-      if (selected.r >= s.data.length) setSingleSelection(s.data.length - 1, selected.c);
-      saveState();
-      renderGrid();
-      showToast(t("rowRemoved"), true);
-    });
+    pushUndo();
+    s.data.pop();
+    s.rowHeaders.pop();
+    Object.keys(s.formats || {}).forEach(k => { if (Number(k.split(",")[0]) >= removedRow) delete s.formats[k]; });
+    if (selected.r >= s.data.length) setSingleSelection(s.data.length - 1, selected.c);
+    saveState();
+    renderGrid();
+    showToast(t("rowRemoved"), true);
   });
   document.getElementById("addColBtn")?.addEventListener("click", () => {
     const s = getActiveSheet();
+    if (!s) return;
     pushUndo();
     const nextIdx = s.data[0].length;
     s.data.forEach(row => row.push(""));
@@ -1442,48 +1450,22 @@
   });
   document.getElementById("delColBtn")?.addEventListener("click", () => {
     const s = getActiveSheet();
-    if (s.data[0].length <= 1) return;
+    if (!s || s.data[0].length <= 1) return;
     const removedCol = s.data[0].length - 1;
-    const hadData = s.data.some(row => String(row[removedCol] || "").trim() !== "");
-    requestConfirmIfNonEmpty(hadData, () => {
-      pushUndo();
-      s.data.forEach(row => row.pop());
-      s.colWidths.pop();
-      s.colHeaders.pop();
-      Object.keys(s.formats || {}).forEach(k => { if (Number(k.split(",")[1]) >= removedCol) delete s.formats[k]; });
-      if (selected.c >= s.data[0].length) setSingleSelection(selected.r, s.data[0].length - 1);
-      saveState();
-      renderGrid();
-      showToast(t("colRemoved"), true);
-    });
+    pushUndo();
+    s.data.forEach(row => row.pop());
+    s.colWidths.pop();
+    s.colHeaders.pop();
+    Object.keys(s.formats || {}).forEach(k => { if (Number(k.split(",")[1]) >= removedCol) delete s.formats[k]; });
+    if (selected.c >= s.data[0].length) setSingleSelection(selected.r, s.data[0].length - 1);
+    saveState();
+    renderGrid();
+    showToast(t("colRemoved"), true);
   });
 
-  const newGridModal = document.getElementById("newGridModal");
-  function openNewGridModal() {
-    if (newGridModal) newGridModal.hidden = false;
-  }
-  function closeNewGridModal() {
-    if (newGridModal) newGridModal.hidden = true;
-  }
-
-  // Table creation, opening, starring, renaming, deleting
-  function createNewSheet(tpl = "blank") {
-    const gridName = `Grid ${sheets.length + 1}`;
-    let sh;
-    if (tpl === "weekly") {
-      const isAr = lang === "ar";
-      const days = isAr
-        ? ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"]
-        : ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
-      sh = makeDefaultSheet(null, gridName, Array.from({ length: 7 }, () => ["", "", ""]));
-      sh.rowHeaders = days;
-      sh.colHeaders = isAr ? ["المادة / المهمة", "الوقت", "ملاحظات"] : ["Task / Subject", "Time", "Notes"];
-      sh.colWidths = [220, 150, 190];
-    } else if (tpl === "compact") {
-      sh = makeDefaultSheet(null, gridName, Array.from({ length: 4 }, () => ["", "", ""]));
-    } else {
-      sh = makeDefaultSheet(null, gridName);
-    }
+  // Table creation, opening, starring, renaming, deleting (instant, no modal prompts)
+  function createNewSheet() {
+    const sh = makeDefaultSheet(null, `Grid ${sheets.length + 1}`);
     sheets.unshift(sh);
     activeSheetId = sh.id;
     setSingleSelection(0, 0);
@@ -1517,19 +1499,10 @@
     sheetContextMenu.style.left = `${Math.min(rect.left, window.innerWidth - 200)}px`;
   }
 
-  document.getElementById("newSheetBtn")?.addEventListener("click", openNewGridModal);
-  document.getElementById("railNewSheetBtn")?.addEventListener("click", openNewGridModal);
-  document.getElementById("mobileNewSheetBtn")?.addEventListener("click", openNewGridModal);
-  document.getElementById("emptyHeroCreateBtn")?.addEventListener("click", openNewGridModal);
-  document.getElementById("newGridCloseBtn")?.addEventListener("click", closeNewGridModal);
-  newGridModal?.addEventListener("click", e => {
-    if (e.target === newGridModal) { closeNewGridModal(); return; }
-    const btn = e.target.closest("[data-grid-tpl]");
-    if (btn) {
-      closeNewGridModal();
-      createNewSheet(btn.dataset.gridTpl);
-    }
-  });
+  document.getElementById("newSheetBtn")?.addEventListener("click", () => createNewSheet());
+  document.getElementById("railNewSheetBtn")?.addEventListener("click", () => createNewSheet());
+  document.getElementById("mobileNewSheetBtn")?.addEventListener("click", () => createNewSheet());
+  document.getElementById("emptyHeroCreateBtn")?.addEventListener("click", () => createNewSheet());
 
   document.getElementById("navAllTablesBtn")?.addEventListener("click", () => {
     setViewMode("all");
