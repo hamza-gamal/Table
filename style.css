@@ -363,6 +363,9 @@ body[data-theme="light"] .category-collapse-btn:hover { color: #09090b; }
   justify-content: center;
 }
 .sheet-nav-row:hover .sheet-more-btn { display: inline-flex; }
+@media (max-width: 730px), (hover: none) {
+  .sheet-more-btn { display: inline-flex; }
+}
 .sheet-more-btn:hover { background: var(--bg-main); color: var(--text-main); }
 
 /* Sidebar Footer + Note ambient upward fade glow (no harsh border line!) */
