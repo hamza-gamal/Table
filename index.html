@@ -1,27 +1,27 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-theme="dark">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Table Hub — Smart Interactive Data Tables | CODEV</title>
-    <meta name="description" content="Table Hub by CODEV — A modern interactive data tables hub with multi-table tabs, column resizing, search, custom sorting, and cloud sync." />
-    <meta name="keywords" content="Table Hub, CODEV, Data Tables, Online Spreadsheet, Hamza Gamal" />
+    <title>Codev Grid — Smart Interactive Data Grids | CODEV</title>
+    <meta name="description" content="Codev Grid by CODEV — A modern interactive spreadsheet and data grids workspace with formulas, multi-grid views, formatting, and real-time cloud sync." />
+    <meta name="keywords" content="Codev Grid, CODEV, Data Grids, Online Spreadsheet, Hamza Gamal" />
     <meta name="author" content="Hamza Gamal — CODEV" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://hamza-gamal.github.io/table/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://hamza-gamal.github.io/table/" />
-    <meta property="og:title" content="Table Hub — Smart Interactive Data Tables | CODEV" />
-    <meta property="og:description" content="Organize data in fast, customizable interactive tables with cloud sync by CODEV." />
-    <meta property="og:image" content="https://hamza-gamal.github.io/table/images/logo.png" />
+    <meta property="og:title" content="Codev Grid — Smart Interactive Data Grids | CODEV" />
+    <meta property="og:description" content="Organize data in fast, customizable interactive grids with cloud sync by CODEV." />
+    <meta property="og:image" content="https://hamza-gamal.github.io/table/images/logo.svg?v=7" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Table Hub — CODEV" />
-    <meta name="twitter:description" content="Modern interactive data tables hub with cloud sync by CODEV." />
+    <meta name="twitter:title" content="Codev Grid — CODEV" />
+    <meta name="twitter:description" content="Modern interactive spreadsheet workspace with cloud sync by CODEV." />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "Table Hub",
+        "name": "Codev Grid",
         "url": "https://hamza-gamal.github.io/table/",
         "applicationCategory": "ProductivityApplication",
         "operatingSystem": "Web",
@@ -30,53 +30,20 @@
       }
     </script>
 
-    <!-- Favicon & Icons -->
-    <link rel="icon" href="images/logo.svg" type="image/svg+xml" />
+    <link rel="icon" href="images/logo.svg?v=7" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="images/logo.png" />
-    <meta name="theme-color" content="#dc2626" />
-
-    <!-- Google Fonts: Inter, Cairo -->
+    <meta name="theme-color" content="#e11d48" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-
-    <!-- FontAwesome 6 -->
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-    />
-
-    <!-- Google Identity Services (Official Google Sign-In SDK) -->
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
-
-    <!-- Cache Clear: Evict stale Service Worker caches for Table Hub -->
-    <script>
-      if ('caches' in window) {
-        caches.keys().then(function(keys) {
-          keys.forEach(function(k) {
-            caches.open(k).then(function(c) {
-              c.keys().then(function(requests) {
-                requests.forEach(function(req) {
-                  if (req.url.includes('/table/')) c.delete(req);
-                });
-              });
-            });
-          });
-        });
-      }
-    </script>
-
-    <!-- Main Stylesheet -->
-    <link rel="stylesheet" href="style.css?v=2.3" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="style.css?v=7.1" />
   </head>
-  <body class="splash-active">
-    <!-- Splash Screen (from CODEV) -->
+  <body class="splash-active" data-theme="dark">
+    <!-- Splash Screen (unified with Codev Note) -->
     <div class="app-splash" id="appSplash" aria-hidden="true">
       <div class="app-splash-center">
-        <img src="images/logo.svg" alt="Table Hub Logo" class="app-splash-logo" />
+        <img src="images/logo.svg?v=7" alt="Codev Grid Logo" class="app-splash-logo" />
       </div>
       <div class="app-splash-footer">
         <span class="app-splash-from">from</span>
@@ -87,303 +54,604 @@
     </div>
     <script>
       setTimeout(function () {
-        var s = document.getElementById('appSplash');
-        if (s) s.classList.add('hide');
-        document.body.classList.remove('splash-active');
-      }, 1400);
+        var s = document.getElementById("appSplash");
+        if (s) s.classList.add("hide");
+        document.body.classList.remove("splash-active");
+      }, 1050);
     </script>
-    <!-- ── Header ── -->
-    <header class="app-header">
-      <div class="header-inner">
-        <!-- Site Logo & Title (Links to Table) -->
-        <div class="header-brand-side">
-          <a href="https://hamza-gamal.github.io/table" class="brand-box" title="Table Hub - Hamza Gamal">
-            <div class="brand-logo-wrap">
-              <img src="images/logo.svg" alt="Table Hub Logo" class="brand-logo" />
-            </div>
-            <h1 class="brand-title" data-i18n="appTitle">Table Hub</h1>
-          </a>
-        </div>
 
-        <!-- Center Search -->
-        <div class="header-center">
-          <div class="search-box">
-            <i class="fa-solid fa-magnifying-glass search-icon"></i>
-            <input
-              type="text"
-              id="globalSearchInput"
-              class="search-input"
-              data-i18n-placeholder="searchPlaceholder"
-              placeholder="Search table cells..."
-              autocomplete="off"
-            />
-            <button id="clearSearchBtn" class="search-clear-btn" title="Clear" style="display: none;">
-              <i class="fa-solid fa-xmark"></i>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="app-layout">
+      <!-- Sidebar (Codev Note replica) -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <a href="index.html" class="brand" title="Codev Grid">
+            <img src="images/logo.svg?v=7" alt="Codev Grid" class="brand-logo" />
+            <span class="brand-title">Codev <span class="brand-accent">Grid</span></span>
+          </a>
+          <div class="sidebar-header-actions">
+            <button type="button" class="icon-btn sidebar-search-btn" id="openSearchBtn" title="Search grids (Ctrl+K)" data-i18n-title="tipSearch" aria-label="Search grids">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+            <button type="button" class="icon-btn sidebar-toggle-btn" id="sidebarCollapseBtn" title="Collapse sidebar" data-i18n-title="tipCollapse" aria-label="Collapse sidebar">
+              <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
             </button>
           </div>
         </div>
 
-        <!-- Actions & HG Portfolio Logo -->
-        <div class="header-user-side">
-          <!-- View Mode (Tabs vs Grid) -->
-          <button id="viewToggleBtn" class="action-icon-btn" title="Toggle View Mode">
-            <i class="fa-solid fa-table-cells-large"></i>
+        <!-- Quick Action: New Grid (standalone like Codev Note!) -->
+        <div class="sidebar-action">
+          <button type="button" class="new-sheet-action" id="newSheetBtn">
+            <svg class="square-pen-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
+              <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/>
+            </svg>
+            <span data-i18n="newGrid">New Grid</span>
+          </button>
+        </div>
+
+        <!-- Navigation & Views -->
+        <nav class="sidebar-nav">
+          <div class="nav-section-title" data-i18n="views">Views</div>
+          <button type="button" class="nav-item" id="navAllTablesBtn" data-view="all">
+            <i class="fa-solid fa-layer-group"></i>
+            <span data-i18n="allGrids">All Grids</span>
+            <span class="counter" id="countAll">1</span>
+          </button>
+          <button type="button" class="nav-item" id="navStarredBtn" data-view="starred">
+            <i class="fa-solid fa-star"></i>
+            <span data-i18n="starred">Starred</span>
+            <span class="counter" id="countStarred">0</span>
           </button>
 
-          <!-- Export All Tables (JSON) -->
-          <button id="exportAllBtn" class="action-icon-btn" title="Export All Tables">
-            <i class="fa-solid fa-download"></i>
-          </button>
-
-          <!-- Language Toggle (EN / AR) -->
-          <button id="langToggleBtn" class="action-pill-btn lang-btn" title="Switch Language / تغيير اللغة">
-            <i class="fa-solid fa-globe"></i>
-            <span id="langBtnText">العربية</span>
-          </button>
-
-          <!-- Theme Toggle (Dark / Light) -->
-          <button id="themeToggleBtn" class="action-icon-btn theme-btn" title="Toggle Theme">
-            <i class="fa-solid fa-moon icon-dark"></i>
-            <i class="fa-solid fa-sun icon-light"></i>
-          </button>
-
-          <!-- Sign In / User Profile Button -->
-          <div class="user-auth-wrap">
-            <button id="authBtn" class="action-pill-btn auth-btn" title="Sign In / تسجيل الدخول">
-              <i class="fa-solid fa-user"></i>
-              <span id="authBtnText" data-i18n="signIn">Sign In</span>
+          <div class="nav-section-title recent-section-title">
+            <span data-i18n="recent">Recents</span>
+            <button type="button" class="category-collapse-btn" id="toggleRecentBtn" aria-expanded="true" aria-controls="sidebarSheetsList" title="Toggle recents" data-i18n-title="tipToggleRecents">
+              <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
             </button>
+          </div>
+          <div class="sheets-sidebar-list" id="sidebarSheetsList"></div>
+        </nav>
 
-            <!-- User Profile Dropdown Menu (Shown when signed in) -->
-            <div id="userProfileDropdown" class="user-profile-dropdown" style="display: none;">
-              <div class="user-dropdown-header">
-                <div class="user-dropdown-avatar" id="dropdownAvatar">U</div>
-                <div class="user-dropdown-info">
-                  <div class="user-dropdown-name" id="dropdownName">User</div>
-                  <div class="user-dropdown-email" id="dropdownEmail">user@example.com</div>
-                  <span class="user-dropdown-badge" id="dropdownBadge">Google</span>
+        <!-- Account Footer -->
+        <div class="sidebar-footer">
+          <button type="button" class="profile-btn" id="sidebarAuthBtn" title="Account" data-i18n-title="tipAccount">
+            <span class="profile-avatar" id="sidebarAvatar"><i class="fa-solid fa-user"></i></span>
+            <span class="profile-meta">
+              <strong id="sidebarUserName" data-i18n="localGuest">Local guest</strong>
+              <small id="sidebarSyncStatus" data-i18n="localOnly">Saved on this device</small>
+            </span>
+            <span class="sync-dot" id="sidebarSyncDot"></span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Profile Popover -->
+      <div class="user-profile-dropdown" id="userProfileDropdown" hidden role="menu">
+        <div class="upd-header">
+          <span class="profile-avatar large" id="updAvatar"><i class="fa-solid fa-user"></i></span>
+          <div class="upd-meta">
+            <div class="upd-name-row">
+              <strong id="updName">Local guest</strong>
+              <span class="upd-badge" id="updProviderBadge" hidden>Google</span>
+            </div>
+            <small id="updEmail">Saved on this device</small>
+          </div>
+        </div>
+        <div class="upd-divider"></div>
+        <button type="button" class="upd-item" id="updProfileBtn">
+          <i class="fa-regular fa-id-card"></i>
+          <span data-i18n="profile">Profile</span>
+        </button>
+        <button type="button" class="upd-item" id="updSettingsBtn">
+          <i class="fa-solid fa-gear"></i>
+          <span data-i18n="settings">Settings</span>
+        </button>
+        <div class="upd-divider" id="updSignOutDivider"></div>
+        <button type="button" class="upd-item danger" id="updSignOutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span data-i18n="signOut">Sign Out</span>
+        </button>
+      </div>
+
+      <!-- Drag-to-resize & drag-to-open handle -->
+      <button type="button" class="sidebar-resize-handle" id="sidebarResizeHandle" aria-label="Resize sidebar" title="Drag to resize sidebar" data-i18n-title="tipResizeSidebar"></button>
+
+      <!-- Collapsed Rail -->
+      <aside class="sidebar-rail" id="sidebarRail" aria-label="Quick navigation">
+        <button type="button" class="rail-brand" id="railExpandBtn" title="Open sidebar" data-i18n-title="tipOpenSidebar" aria-label="Open sidebar">
+          <img src="images/logo.svg?v=7" alt="Codev Grid" />
+          <i class="fa-solid fa-angle-right rail-open-icon" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="rail-action" id="railNewSheetBtn" title="New Grid" data-i18n-title="newGrid" aria-label="New Grid">
+          <svg class="square-pen-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
+            <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/>
+          </svg>
+        </button>
+        <button type="button" class="rail-action" id="railSearchBtn" title="Search grids" data-i18n-title="searchGrids" aria-label="Search grids">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+        <button type="button" class="rail-action" id="railAllTablesBtn" title="All Grids" data-i18n-title="allGrids" aria-label="All Grids">
+          <i class="fa-solid fa-layer-group"></i>
+        </button>
+        <button type="button" class="rail-action" id="railRecentBtn" title="Recent grids" data-i18n-title="recentGrids" aria-label="Recent grids" aria-expanded="false">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+        </button>
+        <button type="button" class="rail-auth" id="railAuthBtn" title="Account" data-i18n-title="tipAccount" aria-label="Account">
+          <span class="profile-avatar small" id="railAvatar"><i class="fa-solid fa-user"></i></span>
+        </button>
+      </aside>
+      <div class="rail-popover" id="railPopover" hidden role="menu"></div>
+
+      <!-- Main Workspace -->
+      <main class="main-content">
+        <!-- Mobile Topbar -->
+        <header class="topbar">
+          <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" title="Open menu" data-i18n-title="tipOpenMenu" aria-label="Open menu">
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+          </button>
+          <span class="mobile-topbar-title">Codev Grid</span>
+          <button type="button" class="icon-btn mobile-new-btn" id="mobileNewSheetBtn" title="New Grid" data-i18n-title="newGrid" aria-label="New Grid">
+            <svg class="square-pen-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
+              <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/>
+            </svg>
+          </button>
+        </header>
+
+        <!-- Empty State (shown when 0 grids exist, Codev Note replica) -->
+        <section class="empty-workspace-view" id="emptyWorkspaceView" hidden>
+          <button type="button" class="top-signin-btn empty-signin-btn" id="emptySignInBtn">
+            <i class="fa-regular fa-user"></i>
+            <span data-i18n="signIn">Sign in</span>
+          </button>
+          <div class="empty-center-box">
+            <div class="empty-icon-box">
+              <img src="images/logo.svg?v=7" alt="" class="empty-logo-mini" />
+            </div>
+            <h1 data-i18n="emptyHeroTitle">What would you like to organize?</h1>
+            <p data-i18n="createFirstDesc">Create a clean interactive grid freely on this device, or sign in anytime to sync across devices.</p>
+            <button type="button" class="primary-cta-btn" id="emptyHeroCreateBtn">
+              <svg class="square-pen-icon" viewBox="0 0 24 24"><path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/><path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/></svg>
+              <span data-i18n="createGridBtn">Create a Grid</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- All Grids / Starred Overview View -->
+        <section class="all-tables-view" id="allTablesView" hidden>
+          <div class="view-header">
+            <div>
+              <h1 class="view-title" id="overviewTitle" data-i18n="allGrids">All Grids</h1>
+              <p class="view-subtitle" id="overviewSubtitle" data-i18n="overviewSubtitle">Click any grid to open and edit, or create a new one.</p>
+            </div>
+            <button type="button" class="top-signin-btn" id="overviewSignInBtn">
+              <i class="fa-regular fa-user"></i>
+              <span data-i18n="signIn">Sign in</span>
+            </button>
+          </div>
+          <div class="tables-cards-grid" id="tablesCardsGrid"></div>
+        </section>
+
+        <!-- Single Grid Editor View with ONE Single Compact Navbar -->
+        <section class="table-editor-view" id="tableEditorView">
+          <header class="single-editor-navbar" role="toolbar" aria-label="Grid Workspace Bar">
+            <div class="nav-left-group">
+              <input type="text" id="sheetTitleInput" class="sheet-title-input" value="Grid - 1" aria-label="Grid Name" />
+              <span class="sheet-dims-badge" id="sheetDimsBadge">6 × 4</span>
+              <button type="button" class="icon-btn" id="undoBtn" title="Undo (Ctrl+Z)" data-i18n-title="tipUndo" aria-label="Undo">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 14 4 9l5-5" />
+                  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
+                </svg>
+              </button>
+              <button type="button" class="icon-btn" id="redoBtn" title="Redo (Ctrl+Y)" data-i18n-title="tipRedo" aria-label="Redo">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m15 14 5-5-5-5" />
+                  <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="nav-format-group">
+              <button type="button" class="tb-icon-btn" id="boldBtn" title="Bold (Ctrl+B)" data-i18n-title="tipBold"><i class="fa-solid fa-bold"></i></button>
+              <button type="button" class="tb-icon-btn" id="italicBtn" title="Italic (Ctrl+I)" data-i18n-title="tipItalic"><i class="fa-solid fa-italic"></i></button>
+              <span class="tb-sep"></span>
+              <button type="button" class="tb-icon-btn" data-align="left" title="Align Left" data-i18n-title="tipAlignLeft"><i class="fa-solid fa-align-left"></i></button>
+              <button type="button" class="tb-icon-btn" data-align="center" title="Align Center" data-i18n-title="tipAlignCenter"><i class="fa-solid fa-align-center"></i></button>
+              <button type="button" class="tb-icon-btn" data-align="right" title="Align Right" data-i18n-title="tipAlignRight"><i class="fa-solid fa-align-right"></i></button>
+              <span class="tb-sep"></span>
+              <label class="tb-color-btn" title="Text Color" data-i18n-title="tipTextColor">
+                <i class="fa-solid fa-font"></i>
+                <input type="color" id="cellTextColorInput" value="#f4f4f5" />
+              </label>
+              <label class="tb-color-btn" title="Cell Fill Color" data-i18n-title="tipFillColor">
+                <i class="fa-solid fa-fill-drip"></i>
+                <input type="color" id="cellBgColorInput" value="#0c0c0f" />
+              </label>
+              <button type="button" class="tb-icon-btn" id="addRowBtn" title="Add Row" data-i18n-title="tipAddRow"><i class="fa-solid fa-plus"></i><span class="tb-mini-tag" data-i18n="shortRow">R</span></button>
+              <button type="button" class="tb-icon-btn" id="delRowBtn" title="Remove Last Row" data-i18n-title="tipDelRow"><i class="fa-solid fa-minus"></i><span class="tb-mini-tag" data-i18n="shortRow">R</span></button>
+              <button type="button" class="tb-icon-btn" id="addColBtn" title="Add Column" data-i18n-title="tipAddCol"><i class="fa-solid fa-plus"></i><span class="tb-mini-tag" data-i18n="shortCol">C</span></button>
+              <button type="button" class="tb-icon-btn" id="delColBtn" title="Remove Last Column" data-i18n-title="tipDelCol"><i class="fa-solid fa-minus"></i><span class="tb-mini-tag" data-i18n="shortCol">C</span></button>
+              <span class="tb-sep"></span>
+              <div class="fx-pill-container" id="fxContainer">
+                <button type="button" class="fx-toggle-pill" id="fxToggleBtn" title="Formula Bar (Excel fx)" data-i18n-title="tipFx">
+                  <span class="cell-ref-badge" id="cellRefBadge">A1</span>
+                  <span class="fx-label">fx</span>
+                </button>
+                <div class="fx-popover" id="fxPopover" hidden>
+                  <div class="fx-popover-input-row">
+                    <span class="fx-label">fx</span>
+                    <input type="text" id="formulaInput" class="formula-input" placeholder="Value or =SUM(B2:B5)" autocomplete="off" />
+                    <button type="button" class="icon-btn" id="fxApplyBtn" title="Apply" data-i18n-title="tipApplyFx"><i class="fa-solid fa-check"></i></button>
+                  </div>
+                  <div class="fx-chips">
+                    <button type="button" class="fx-chip" data-fx="=SUM()">=SUM()</button>
+                    <button type="button" class="fx-chip" data-fx="=AVERAGE()">=AVG()</button>
+                    <button type="button" class="fx-chip" data-fx="=MIN()">=MIN()</button>
+                    <button type="button" class="fx-chip" data-fx="=MAX()">=MAX()</button>
+                    <button type="button" class="fx-chip" data-fx="=COUNT()">=COUNT()</button>
+                    <button type="button" class="fx-chip" data-fx="=IF(A1>0, &quot;Yes&quot;, &quot;No&quot;)">=IF()</button>
+                  </div>
                 </div>
               </div>
-              <div class="user-dropdown-divider"></div>
-              <button type="button" id="dropdownSignOutBtn" class="user-dropdown-item danger">
-                <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                <span data-i18n="signOut">Sign Out</span>
+            </div>
+
+            <div class="nav-right-group">
+              <div class="live-clock-pill" id="liveClockPill" title="Live Date & Time" data-i18n-title="tipLiveClock">
+                <i class="fa-regular fa-calendar"></i>
+                <span id="liveDayLabel">Tue</span>
+                <span class="clock-sep">|</span>
+                <i class="fa-regular fa-clock clock-icon-accent"></i>
+                <span id="liveTimeLabel">00:00</span>
+              </div>
+              <button type="button" class="top-signin-btn" id="editorSignInBtn">
+                <i class="fa-regular fa-user"></i>
+                <span data-i18n="signIn">Sign in</span>
+              </button>
+            </div>
+          </header>
+
+          <!-- Grid Viewport -->
+          <div class="grid-viewport" id="gridViewport">
+            <div class="sheet-card-frame">
+              <table class="sheet-table" id="sheetTable">
+                <thead id="sheetThead"></thead>
+                <tbody id="sheetTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- New Grid Chooser Modal -->
+    <div class="modal-backdrop" id="newGridModal" hidden>
+      <div class="modal-card new-grid-modal-card" role="dialog" aria-modal="true" aria-labelledby="newGridModalTitle">
+        <div class="modal-header">
+          <h3 id="newGridModalTitle" data-i18n="chooseGridType">Choose Grid Type</h3>
+          <button type="button" class="modal-close-btn" id="newGridCloseBtn" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="new-grid-choices">
+          <button type="button" class="ng-choice-card" data-grid-tpl="blank">
+            <span class="ng-icon"><img src="images/logo.svg?v=7" alt="" /></span>
+            <div class="ng-info">
+              <strong data-i18n="tplBlankTitle">Blank Grid</strong>
+              <small data-i18n="tplBlankDesc">Standard empty 6 × 4 interactive grid</small>
+            </div>
+            <i class="fa-solid fa-chevron-right ng-arrow"></i>
+          </button>
+          <button type="button" class="ng-choice-card" data-grid-tpl="compact">
+            <span class="ng-icon"><i class="fa-solid fa-table-cells-large"></i></span>
+            <div class="ng-info">
+              <strong data-i18n="tplCompactTitle">Quick Grid</strong>
+              <small data-i18n="tplCompactDesc">Focused 4 × 3 clean grid</small>
+            </div>
+            <i class="fa-solid fa-chevron-right ng-arrow"></i>
+          </button>
+          <button type="button" class="ng-choice-card" data-grid-tpl="weekly">
+            <span class="ng-icon"><i class="fa-regular fa-calendar-check"></i></span>
+            <div class="ng-info">
+              <strong data-i18n="tplWeeklyTitle">Weekly Days Grid</strong>
+              <small data-i18n="tplWeeklyDesc">Saturday to Friday with auto-highlighted today</small>
+            </div>
+            <i class="fa-solid fa-chevron-right ng-arrow"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid Item Context Menu (for sidebar ... & overview ...) -->
+    <div class="context-popover" id="sheetContextMenu" hidden role="menu">
+      <button type="button" class="ctx-item" id="ctxRenameSheetBtn"><i class="fa-solid fa-pen"></i> <span data-i18n="renameGrid">Rename grid</span></button>
+      <button type="button" class="ctx-item" id="ctxStarSheetBtn"><i class="fa-regular fa-star"></i> <span data-i18n="starGrid">Star</span></button>
+      <button type="button" class="ctx-item danger" id="ctxDeleteSheetBtn"><i class="fa-regular fa-trash-can"></i> <span data-i18n="deleteGrid">Delete grid</span></button>
+    </div>
+
+    <!-- Cell Right-Click Context Menu with Note-style Sliding Submenus -->
+    <div class="context-menu-slide" id="cellContextMenu" data-view="main" hidden role="menu">
+      <div class="ctx-slide-panel" id="cellMenuMain">
+        <button type="button" class="ctx-item" id="ctxOpenInsertBtn">
+          <svg class="square-pen-icon" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
+            <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/>
+          </svg>
+          <span data-i18n="insertMenu">Insert</span>
+          <i class="fa-solid fa-chevron-right ctx-chevron"></i>
+        </button>
+        <button type="button" class="ctx-item" data-cell-act="copyCell">
+          <i class="fa-regular fa-copy"></i>
+          <span data-i18n="copyCell">Copy</span>
+        </button>
+        <div class="upd-divider"></div>
+        <button type="button" class="ctx-item danger" id="ctxOpenDeleteBtn">
+          <i class="fa-regular fa-trash-can"></i>
+          <span data-i18n="deleteMenu">Delete</span>
+          <i class="fa-solid fa-chevron-right ctx-chevron"></i>
+        </button>
+      </div>
+
+      <div class="ctx-slide-panel ctx-sub-panel" id="cellMenuInsert" hidden>
+        <button type="button" class="ctx-item ctx-back-btn" data-ctx-back="main">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span data-i18n="insertMenu">Insert</span>
+        </button>
+        <button type="button" class="ctx-item" data-cell-act="insertRowAbove"><span data-i18n="insertRowAbove">New row above</span></button>
+        <button type="button" class="ctx-item" data-cell-act="insertRowBelow"><span data-i18n="insertRowBelow">New row below</span></button>
+        <button type="button" class="ctx-item" data-cell-act="insertColLeft"><span data-i18n="insertColLeft">New column left</span></button>
+        <button type="button" class="ctx-item" data-cell-act="insertColRight"><span data-i18n="insertColRight">New column right</span></button>
+      </div>
+
+      <div class="ctx-slide-panel ctx-sub-panel" id="cellMenuDelete" hidden>
+        <button type="button" class="ctx-item ctx-back-btn" data-ctx-back="main">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span data-i18n="deleteMenu">Delete</span>
+        </button>
+        <button type="button" class="ctx-item" data-cell-act="clearCell"><i class="fa-solid fa-eraser"></i> <span data-i18n="clearCell">Clear cell</span></button>
+        <button type="button" class="ctx-item" data-cell-act="clearFormat"><i class="fa-solid fa-droplet-slash"></i> <span data-i18n="clearFormat">Clear formatting</span></button>
+        <button type="button" class="ctx-item danger" data-cell-act="deleteRow"><i class="fa-regular fa-trash-can"></i> <span data-i18n="deleteRow">Delete row</span></button>
+        <button type="button" class="ctx-item danger" data-cell-act="deleteCol"><i class="fa-regular fa-trash-can"></i> <span data-i18n="deleteCol">Delete column</span></button>
+      </div>
+    </div>
+
+    <!-- Confirm Non-Empty Row/Col Delete Modal -->
+    <div class="modal-backdrop" id="confirmDeleteModal" hidden>
+      <div class="modal-card confirm-modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmDeleteTitle">
+        <div class="modal-header">
+          <h3 id="confirmDeleteTitle" data-i18n="confirmDeleteTitle">Delete non-empty data?</h3>
+          <button type="button" class="modal-close-btn" id="confirmDeleteCloseBtn" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <p class="modal-desc" id="confirmDeleteDesc" data-i18n="confirmDeleteDesc">This row or column contains saved values. Delete it anyway?</p>
+        <div class="account-actions">
+          <button type="button" class="secondary-btn" id="confirmDeleteCancelBtn" data-i18n="cancel">Cancel</button>
+          <button type="button" class="danger-btn" id="confirmDeleteProceedBtn" data-i18n="confirmDeleteBtn">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Centered Search Modal (Codev Note replica) -->
+    <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchModalTitle" hidden>
+      <section class="search-modal-card">
+        <h2 class="visually-hidden" id="searchModalTitle" data-i18n="searchGrids">Search grids</h2>
+        <div class="search-modal-input-wrap">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input type="search" id="searchModalInput" placeholder="Search grids by name or cell content..." autocomplete="off" />
+          <button type="button" class="search-modal-close" id="closeSearchBtn" title="Close search" data-i18n-title="tipCloseSearch" aria-label="Close search">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="search-modal-section-title" id="searchResultsTitle" data-i18n="recentGrids">Recent grids</div>
+        <div class="search-modal-results" id="searchResults" role="listbox" aria-label="Grids"></div>
+      </section>
+    </div>
+
+    <!-- Settings Modal (Codev Note replica, Print removed) -->
+    <div class="modal-backdrop" id="settingsModal" hidden>
+      <div class="modal-card settings-modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+        <div class="modal-header settings-modal-header">
+          <div>
+            <h3 id="settingsModalTitle" data-i18n="settings">Settings</h3>
+            <p class="settings-modal-sub" data-i18n="settingsSub">Customize Codev Grid the way you like.</p>
+          </div>
+          <button type="button" class="modal-close-btn" id="closeSettingsModalBtn" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="settings-sections">
+          <div class="settings-section-group">
+            <div class="settings-section-title" data-i18n="appearance">Appearance</div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <strong data-i18n="themeLabel">Theme</strong>
+                <small data-i18n="themeDesc">Choose a comfortable look for your workspace.</small>
+              </div>
+              <button type="button" class="settings-action-btn" id="themeToggleBtn" title="Toggle theme" data-i18n-title="tipToggleTheme">
+                <i class="fa-solid fa-sun" id="themeToggleIcon"></i>
+                <span id="themeToggleText" data-i18n="dark">Dark</span>
               </button>
             </div>
           </div>
 
-          <!-- Separator Line -->
-          <div class="header-divider"></div>
+          <div class="settings-section-group">
+            <div class="settings-section-title" data-i18n="langLabel">Language</div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <strong data-i18n="langLabel">Language</strong>
+                <small data-i18n="langDesc">Switch between English and Arabic (auto RTL/LTR).</small>
+              </div>
+              <button type="button" class="settings-action-btn" id="langToggleBtn">
+                <i class="fa-solid fa-language"></i>
+                <span id="langToggleText">English</span>
+              </button>
+            </div>
+          </div>
 
-          <!-- Hamza Gamal Portfolio Link (Tooltip strictly underneath with inner-alignment) -->
-          <a
-            href="https://hamza-gamal.github.io/portfolio"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="link-portfolio"
-            aria-label="Hamza Gamal Portfolio"
-          >
-            <img src="images/HG.png" alt="Hamza Gamal" />
+          <div class="settings-section-group">
+            <div class="settings-section-title" data-i18n="yourData">Your Data</div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <strong data-i18n="localStorageTitle">Local Storage</strong>
+                <small data-i18n="localStorageDesc">Your grids stay saved in this browser even offline.</small>
+              </div>
+              <span class="settings-status-icon"><i class="fa-solid fa-shield-halved"></i></span>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <strong data-i18n="syncStatusTitle">Sync Status</strong>
+                <small id="settingsSyncDesc" data-i18n="localOnlyDesc">Saving locally on this device</small>
+              </div>
+              <span class="settings-status-icon"><i class="fa-solid fa-cloud"></i></span>
+            </div>
+            <div class="settings-data-actions">
+              <button type="button" class="settings-action-btn" id="exportCsvBtn">
+                <i class="fa-solid fa-file-csv"></i>
+                <span data-i18n="exportCsv">Export CSV</span>
+              </button>
+              <button type="button" class="settings-action-btn" id="backupJsonBtn">
+                <i class="fa-solid fa-download"></i>
+                <span data-i18n="backupJson">Backup (JSON)</span>
+              </button>
+              <button type="button" class="settings-action-btn" id="restoreJsonBtn">
+                <i class="fa-solid fa-upload"></i>
+                <span data-i18n="restoreJson">Restore</span>
+              </button>
+              <input type="file" id="restoreJsonInput" accept="application/json,.json" hidden />
+            </div>
+          </div>
+
+          <a href="https://hamza-gamal.github.io/" target="_blank" rel="noopener" class="settings-portfolio-link">
+            <span><i class="fa-solid fa-globe"></i> <span data-i18n="portfolioLink">Hamza Portfolio</span></span>
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         </div>
       </div>
-    </header>
+    </div>
 
-    <!-- ── Subheader Bar: Table Tabs & Dynamic Scaling (+1 / -1) ── -->
-    <section class="control-bar">
-      <div class="control-bar-inner">
-        <!-- Tabs List -->
-        <div class="tabs-area">
-          <div class="tabs-list" id="tabsContainer">
-            <!-- Dynamic Tabs rendered here -->
+    <!-- Auth Modal (100% Codev Note replica: Google + Phone + Email!) -->
+    <div class="modal-backdrop" id="authModal" hidden>
+      <div class="auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+        <button type="button" class="auth-close-x" id="closeAuthModalBtn" aria-label="Close">&times;</button>
+
+        <div id="authSignedOutView">
+          <div class="auth-header">
+            <div class="auth-brand-icon">
+              <img src="images/logo.svg?v=7" alt="Codev Grid logo" />
+            </div>
+            <h2 id="authModalTitle" class="auth-title" data-i18n="authTitle">Sign in to Codev Grid</h2>
+            <p class="auth-subtitle" id="authModalSubtitle" data-i18n="authSubtitle">Choose how you'd like to sign in or create an account.</p>
           </div>
-          <button id="quickAddTabBtn" class="tab-add-btn" title="Add Next Table (+1)">
-            <i class="fa-solid fa-plus"></i>
-          </button>
+
+          <div id="authChoicePanel" class="auth-choice-panel">
+            <button id="googleSignInBtn" class="auth-provider-button" type="button">
+              <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
+                <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.8 6-15z"/>
+                <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.7-5.1c-1.8 1.2-4 1.9-6.8 1.9-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44z"/>
+                <path fill="#FBBC05" d="M12.8 27.8a12 12 0 0 1 0-7.6V15H5.9a20 20 0 0 0 0 18z"/>
+                <path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.9-5.9A19.7 19.7 0 0 0 24 4 20 20 0 0 0 5.9 15l6.9 5.2C14.4 15.5 18.8 12 24 12z"/>
+              </svg>
+              <span data-i18n="continueGoogle">Continue with Google</span>
+            </button>
+            <div class="auth-choice-divider"><span data-i18n="authOr">OR</span></div>
+            <button id="phoneEmailChoiceBtn" class="auth-provider-button" type="button">
+              <i class="fa-solid fa-user" aria-hidden="true"></i>
+              <span data-i18n="phoneEmailChoice">Use phone or email</span>
+            </button>
+            <div class="auth-error" id="authChoiceErrorMsg" hidden></div>
+          </div>
+
+          <div id="authMethodsPanel" class="auth-methods-panel" hidden>
+            <button id="authBackBtn" class="auth-back-button" type="button">
+              <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+              <span data-i18n="authBack">Back</span>
+            </button>
+            <div class="auth-error" id="authErrorMsg" hidden></div>
+            <div class="auth-method-tabs" role="tablist" aria-label="Sign-in method">
+              <button id="authEmailTab" class="auth-method-tab active" type="button" role="tab" aria-selected="true" data-i18n="authEmailTab">Email</button>
+              <button id="authPhoneTab" class="auth-method-tab" type="button" role="tab" aria-selected="false" data-i18n="authPhoneTab">Phone</button>
+            </div>
+
+            <div id="authEmailPane" class="auth-method-pane">
+              <p class="auth-email-hint" data-i18n="authEmailHint">If this account was created with Google, sign in with Google first, then add an email password from your profile menu.</p>
+              <form id="emailAuthForm" class="auth-form" autocomplete="off">
+                <div id="authNameGroup" class="auth-field-group" hidden>
+                  <label for="authNameInput" data-i18n="nameLabel">Full Name</label>
+                  <input type="text" id="authNameInput" class="auth-input" />
+                </div>
+                <div class="auth-field-group">
+                  <label for="authEmailInput" data-i18n="emailLabel">Email</label>
+                  <input type="email" id="authEmailInput" class="auth-input" required />
+                </div>
+                <div class="auth-field-group">
+                  <label for="authPasswordInput" data-i18n="passwordLabel">Password</label>
+                  <div class="password-wrap">
+                    <input type="password" id="authPasswordInput" class="auth-input" minlength="6" required />
+                    <button type="button" class="pwd-eye-btn" id="togglePwdBtn" aria-label="Show password">
+                      <i class="fa-regular fa-eye"></i>
+                    </button>
+                  </div>
+                </div>
+                <button type="submit" class="auth-submit-button" id="authSubmitBtn" data-i18n="submitSignIn">Sign In</button>
+                <div class="auth-switch-row">
+                  <span id="authToggleText" data-i18n="noAccount">Don't have an account?</span>
+                  <button type="button" id="authSwitchModeBtn" data-i18n="createAccount">Create an account</button>
+                </div>
+              </form>
+            </div>
+
+            <div id="authPhonePane" class="auth-method-pane" hidden>
+              <p class="auth-phone-hint" data-i18n="authPhoneHint">Enter your phone number with country code, e.g. +201012345678.</p>
+              <p class="auth-email-hint" data-i18n="authPhoneAccountHint">To use the same grids as Google or email, sign in to that account first.</p>
+              <div class="auth-field-group">
+                <label for="authPhoneInput" data-i18n="authPhoneLabel">Phone number</label>
+                <input type="tel" id="authPhoneInput" class="auth-input" placeholder="+20 10 1234 5678" />
+              </div>
+              <div id="phoneRecaptchaContainer"></div>
+              <button type="button" id="phoneSendCodeBtn" class="auth-submit-button" data-i18n="authSendCode">Send verification code</button>
+              <div id="authPhoneCodeGroup" hidden>
+                <div class="auth-field-group">
+                  <label for="authPhoneCodeInput" data-i18n="authCodeLabel">Verification code</label>
+                  <input type="text" id="authPhoneCodeInput" class="auth-input" inputmode="numeric" maxlength="6" placeholder="6-digit code" />
+                </div>
+                <button type="button" id="phoneVerifyCodeBtn" class="auth-submit-button" data-i18n="authVerifyCode">Verify and continue</button>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- Scaling Controls (+1 / -1) -->
-        <div class="scaling-strip">
-          <div class="scale-counter-badge" id="scaleCounterBadge">
-            <span class="counter-label" data-i18n="activeCopies">Tables:</span>
-            <strong class="counter-val" id="activeCountNumber">1</strong>
+        <div id="authSignedInView" hidden>
+          <div class="account-card">
+            <span class="profile-avatar large" id="modalAvatar"><i class="fa-solid fa-user"></i></span>
+            <div class="account-info">
+              <strong id="modalUserName">User</strong>
+              <small id="modalUserEmail">email@example.com</small>
+              <span class="sync-pill" id="modalSyncBadge">Cloud synced</span>
+            </div>
           </div>
-
-          <button id="addTableBtn" class="scale-btn scale-btn-add" title="Add 1 Table">
-            <i class="fa-solid fa-plus"></i>
-            <span data-i18n="addOneTable">+1 Table</span>
-          </button>
-
-          <button id="removeTableBtn" class="scale-btn scale-btn-remove" title="Remove last table (-1)">
-            <i class="fa-solid fa-minus"></i>
-            <span data-i18n="removeOneTable">-1 Table</span>
-          </button>
-
-          <button id="resetTablesBtn" class="scale-btn scale-btn-reset" title="Reset back to 1 table">
-            <i class="fa-solid fa-rotate-left"></i>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── Main Workspace ── -->
-    <main class="main-workspace" id="mainWorkspace">
-      <!-- Dynamic Table Cards Rendered by script.js -->
-    </main>
-
-    <!-- ── Authentication Modal (Google & Email Sign In) ── -->
-    <div id="authModal" class="custom-modal-backdrop" style="display: none;">
-      <div class="auth-modal-card">
-        <button id="authCloseBtn" class="auth-close-x" title="Close">&times;</button>
-        
-        <div class="auth-header">
-          <div class="auth-brand-icon">
-            <img src="images/logo.svg" alt="Table Hub Logo" />
+          <div class="account-actions">
+            <button type="button" class="secondary-btn" id="forceSyncBtn"><i class="fa-solid fa-rotate"></i> <span data-i18n="syncNow">Sync Now</span></button>
+            <button type="button" class="danger-btn" id="signOutBtn"><i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="signOut">Sign Out</span></button>
           </div>
-          <h2 id="authModalTitle" class="auth-title" data-i18n="authTitle">Sign in to Table Hub</h2>
-          <p class="auth-subtitle" data-i18n="authSubtitle">Save and sync your tables securely in the cloud</p>
-        </div>
-
-        <!-- Luxurious Custom Google Button -->
-        <button type="button" id="googleSignInBtn" class="google-auth-btn">
-          <svg class="google-icon" viewBox="0 0 24 24" width="22" height="22">
-            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-          </svg>
-          <span data-i18n="signInGoogle">Continue with Google</span>
-        </button>
-
-        <div class="auth-divider">
-          <span data-i18n="orEmail">or sign in with email</span>
-        </div>
-
-        <!-- Email & Password Form -->
-        <form id="emailAuthForm" class="auth-form" onsubmit="return false;">
-          <div id="authErrorBox" class="auth-error-box" style="display: none;"></div>
-
-          <div class="form-group" id="authNameGroup" style="display: none;">
-            <label class="form-label" data-i18n="nameLabel">Full Name</label>
-            <input
-              type="text"
-              id="authNameInput"
-              class="form-input"
-              placeholder="Hamza Gamal"
-            />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" data-i18n="emailLabel">Email Address</label>
-            <input
-              type="email"
-              id="authEmailInput"
-              class="form-input"
-              placeholder="name@example.com"
-              required
-            />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" data-i18n="passwordLabel">Password</label>
-            <input
-              type="password"
-              id="authPasswordInput"
-              class="form-input"
-              placeholder="••••••••"
-              minlength="6"
-              required
-            />
-          </div>
-
-          <button type="submit" id="authSubmitBtn" class="auth-submit-btn" data-i18n="submitSignIn">
-            Sign In
-          </button>
-        </form>
-
-        <div class="auth-footer-toggle">
-          <span id="authToggleText" data-i18n="noAccount">Don't have an account?</span>
-          <button id="authSwitchModeBtn" class="auth-link-btn" data-i18n="createAccount">Create an account</button>
         </div>
       </div>
     </div>
 
-    <!-- ── Authentic Google OAuth Modal (Real Account Chooser & Permissions) ── -->
-    <div id="googleOAuthModal" class="custom-modal-backdrop" style="display: none;">
-      <div class="google-oauth-card">
-        <div class="google-oauth-header">
-          <svg class="google-brand-logo" viewBox="0 0 24 24" width="34" height="34">
-            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.27 21.43 7.33 24 12 24z"/>
-            <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.03 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.27 2.57 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
-          </svg>
-          <h3 class="google-oauth-title" data-i18n="googleSignInHeading">Sign in with Google</h3>
-          <p class="google-oauth-subtitle" data-i18n="googleSignInSub">Choose an account to continue to Table Hub</p>
-        </div>
-
-        <div class="google-account-list" id="googleAccountList">
-          <!-- Dynamic Google Accounts Rendered here -->
-        </div>
-
-        <!-- Or Enter Google Account details -->
-        <div class="google-custom-account-box">
-          <div class="google-field-group">
-            <label class="google-field-label" data-i18n="googleEmailLabel">Email address</label>
-            <input type="email" id="googleEmailInput" class="google-field-input" placeholder="you@gmail.com" />
-          </div>
-          <div class="google-field-group" style="margin-top: 12px;">
-            <label class="google-field-label" data-i18n="googleNameLabel">Full Name</label>
-            <input type="text" id="googleNameInput" class="google-field-input" placeholder="Your Name" />
-          </div>
-        </div>
-
-        <div class="google-consent-notice" data-i18n="googleConsent">
-          To continue, Google will share your name, email address, language preference, and profile picture with Table Hub.
-        </div>
-
-        <div class="google-oauth-actions">
-          <button type="button" id="googleOAuthCancelBtn" class="google-oauth-btn-cancel" data-i18n="cancelBtn">Cancel</button>
-          <button type="button" id="googleOAuthConfirmBtn" class="google-oauth-btn-confirm" data-i18n="googleContinueBtn">Continue</button>
-        </div>
-      </div>
+    <!-- Note-style Toast with Undo button -->
+    <div class="toast" id="toast" hidden>
+      <span class="toast-content">
+        <i class="fa-regular fa-trash-can toast-icon" id="toastIcon"></i>
+        <span id="toastMessage">Saved</span>
+      </span>
+      <button type="button" class="toast-undo-btn" id="toastUndoBtn" hidden>
+        <i class="fa-solid fa-rotate-left"></i>
+        <span data-i18n="undo">Undo</span>
+      </button>
     </div>
 
-    <!-- ── Custom Confirmation Modal ── -->
-    <div id="customModal" class="custom-modal-backdrop" style="display: none;">
-      <div class="custom-modal-box">
-        <div class="modal-icon-wrap">
-          <i class="fa-solid fa-triangle-exclamation" id="modalIcon"></i>
-        </div>
-        <h3 class="modal-title" id="modalTitle">Confirm Action</h3>
-        <p class="modal-message" id="modalMessage">Are you sure you want to proceed?</p>
-        <div class="modal-buttons">
-          <button id="modalCancelBtn" class="modal-btn modal-cancel">Cancel</button>
-          <button id="modalConfirmBtn" class="modal-btn modal-confirm">Confirm</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ── Floating Toast Stack ── -->
-    <div id="toastContainer" class="toast-stack" aria-live="polite"></div>
-
-    <!-- ── Clean Minimal Footer ── -->
-    <footer class="app-footer">
-      <div class="footer-inner">
-        <div class="footer-brand">
-          <span class="footer-dot"></span>
-          <span>&copy; <span id="currentYear"></span> 
-            <a href="https://hamza-gamal.github.io/" target="_blank" rel="noopener noreferrer">Hamza Gamal</a> &bull; Table Hub
-          </span>
-        </div>
-        <div class="footer-hints">
-          <span class="footer-hint"><i class="fa-solid fa-arrows-up-down-left-right"></i> <span data-i18n="hintResizeBox">Drag corner grip to resize table</span></span>
-          <span class="footer-hint"><i class="fa-solid fa-arrows-left-right"></i> <span data-i18n="hintResize">Drag column borders</span></span>
-        </div>
-      </div>
-    </footer>
-
-    <!-- Main Application Script -->
-    <script src="script.js?v=2.2"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+    <script src="firebase-table.js?v=7.0"></script>
+    <script src="script.js?v=7.1"></script>
   </body>
 </html>

@@ -1,1590 +1,2175 @@
-/**
- * ══════════════════════════════════════════════════════════════
- * TABLE HUB STUDIO - ENGINE & INTERACTIVITY
- * Author: Hamza Gamal (https://hamza-gamal.github.io/portfolio)
- * Highlights:
- *   - Genuine Google OAuth & Email Authentication
- *   - Dynamic Avatar with User's Initial & Generated Palette
- *   - Pure Data Grid (Zero # column, Zero row numbers, Zero clumsy add buttons)
- *   - Butter-Smooth Edge & Corner Grid Extender (Drag to add/remove rows & cols)
- *   - High-performance 60fps DOM drag without jitter or flicker
- *   - Anchored HG Portfolio Tooltip (Never overflows off-screen)
- *   - Auto-row creation with Tab / Enter
- *   - Bilingual EN (default) / AR with real-time toggle
- *   - Excel-ready UTF-8 BOM CSV Export
- * ══════════════════════════════════════════════════════════════
- */
-
-// ── Translation Dictionary ──
-const I18N = {
-  en: {
-    appTitle: "Table Hub",
-    searchPlaceholder: "Search table cells...",
-    addOneTable: "+1 Table",
-    removeOneTable: "-1 Table",
-    activeCopies: "Tables:",
-    singleTable: "1 Table",
-    multiTables: "{n} Tables",
-    hintResizeBox: "Drag corner grip to resize table",
-    hintResize: "Drag column borders",
-    hintAutoSave: "Instant auto-save",
-    tableDefaultTitle: "Table {n}",
-    colDefault: "Column {n}",
-    duplicate: "Duplicate Table",
-    clear: "Clear Table Data",
-    exportCsv: "Export to CSV",
-    print: "Print / PDF",
-    deleteCol: "Delete Column",
-    deleteRow: "Delete Row",
-    toastSaved: "Auto-saved",
-    toastAdded: "Table {n} created",
-    toastRemoved: "Table {n} removed",
-    toastCsv: "Exported '{name}.csv'",
-    toastJson: "All tables exported to JSON",
-    confirmClearTitle: "Clear Table",
-    confirmClearMsg: "Clear all cell values in '{name}'?",
-    confirmResetTitle: "Reset Tables",
-    confirmResetMsg: "Reset to 1 table only? Additional copies will be removed.",
-    confirmDelColTitle: "Delete Column",
-    confirmDelColMsg: "Delete this column and all its data?",
-    confirmBtn: "Confirm",
-    cancelBtn: "Cancel",
-    langSwitch: "العربية",
-    signIn: "Sign In",
-    signOut: "Sign Out",
-    switchAccount: "Switch Account",
-    authTitle: "Sign in to Table Hub",
-    authTitleSignUp: "Create an Account",
-    authSubtitle: "Save and sync your tables securely in the cloud",
-    signInGoogle: "Continue with Google",
-    orEmail: "or sign in with email",
-    nameLabel: "Full Name",
-    emailLabel: "Email Address",
-    passwordLabel: "Password",
-    submitSignIn: "Sign In",
-    submitSignUp: "Create Account",
-    noAccount: "Don't have an account?",
-    haveAccount: "Already have an account?",
-    createAccount: "Create an account",
-    loginPrompt: "Sign In",
-    authSuccessToast: "Welcome, {name}!",
-    authSignedOutToast: "Signed out successfully",
-    errEmailExists: "This email is already registered. Please sign in.",
-    errUserNotFound: "No account found with this email. Please sign up first.",
-    errWrongPassword: "Incorrect password. Please try again.",
-    errShortPassword: "Password must be at least 6 characters.",
-    errInvalidEmail: "Please enter a valid email address.",
-    errNameRequired: "Please enter your name.",
-    googleSignInHeading: "Sign in with Google",
-    googleSignInSub: "Choose an account to continue to Table Hub",
-    googleEmailLabel: "Email address",
-    googleNameLabel: "Full Name",
-    googleUseAnother: "Use another account",
-    googleConsent: "To continue, Google will share your name, email address, language preference, and profile picture with Table Hub.",
-    googleContinueBtn: "Continue",
-    googleProvider: "Google Account",
-    emailProvider: "Email Account"
-  },
-  ar: {
-    appTitle: "جدول",
-    searchPlaceholder: "بحث في خلايا الجدول...",
-    addOneTable: "+1 جدول",
-    removeOneTable: "-1 جدول",
-    activeCopies: "الجداول:",
-    singleTable: "جدول واحد",
-    multiTables: "{n} جداول",
-    hintResizeBox: "اسحب المقبض لتكبير وتصغير الجدول بسلاسة",
-    hintResize: "اسحب حدود الأعمدة لتعديل العرض",
-    hintAutoSave: "حفظ فوري تلقائي",
-    tableDefaultTitle: "جدول {n}",
-    colDefault: "عمود {n}",
-    duplicate: "نسخ الجدول",
-    clear: "تفريغ محتوى الجدول",
-    exportCsv: "تصدير ملف CSV",
-    print: "طباعة / PDF",
-    deleteCol: "حذف العمود",
-    deleteRow: "حذف الصف",
-    toastSaved: "تم الحفظ تلقائياً",
-    toastAdded: "تم إضافة جدول {n}",
-    toastRemoved: "تم حذف جدول {n}",
-    toastCsv: "تم تصدير '{name}.csv'",
-    toastJson: "تم تصدير كافة الجداول كملف JSON",
-    confirmClearTitle: "تفريغ الجدول",
-    confirmClearMsg: "هل أنت متأكد من تفريغ كافة بيانات '{name}'؟",
-    confirmResetTitle: "إعادة الضبط",
-    confirmResetMsg: "هل تريد العودة لجدول واحد فقط وحذف النسخ الإضافية؟",
-    confirmDelColTitle: "حذف العمود",
-    confirmDelColMsg: "هل تريد حذف هذا العمود بالكامل؟",
-    confirmBtn: "تأكيد",
-    cancelBtn: "إلغاء",
-    langSwitch: "English",
-    signIn: "تسجيل الدخول",
-    signOut: "تسجيل الخروج",
-    switchAccount: "تبديل الحساب",
-    authTitle: "تسجيل الدخول إلى جدول",
-    authTitleSignUp: "إنشاء حساب جديد",
-    authSubtitle: "احفظ ونسّق جداولك بأمان في السحابة",
-    signInGoogle: "المتابعة باستخدام Google",
-    orEmail: "أو سجّل بالبريد الإلكتروني",
-    nameLabel: "الاسم الكامل",
-    emailLabel: "البريد الإلكتروني",
-    passwordLabel: "كلمة المرور",
-    submitSignIn: "دخول",
-    submitSignUp: "إنشاء الحساب",
-    noAccount: "ليس لديك حساب؟",
-    haveAccount: "لديك حساب بالفعل؟",
-    createAccount: "إنشاء حساب جديد",
-    loginPrompt: "تسجيل الدخول",
-    authSuccessToast: "أهلاً بك، {name}!",
-    authSignedOutToast: "تم تسجيل الخروج بنجاح",
-    errEmailExists: "هذا البريد مسجل بالفعل، يرجى تسجيل الدخول.",
-    errUserNotFound: "لا يوجد حساب مسجل بهذا البريد، يرجى إنشاء حساب أولاً.",
-    errWrongPassword: "كلمة المرور غير صحيحة، حاول مجدداً.",
-    errShortPassword: "كلمة المرور يجب ألا تقل عن 6 خانات.",
-    errInvalidEmail: "يرجى كتابة بريد إلكتروني صالح.",
-    errNameRequired: "يرجى كتابة الاسم الكامل.",
-    googleSignInHeading: "تسجيل الدخول باستخدام Google",
-    googleSignInSub: "اختيار حساب للمتابعة إلى Table Hub",
-    googleEmailLabel: "البريد الإلكتروني",
-    googleNameLabel: "الاسم الكامل",
-    googleUseAnother: "استخدام حساب آخر",
-    googleConsent: "للمتابعة، ستشارك Google اسمك وعنوان بريدك الإلكتروني ولغتك المفضلة وصورة ملفك الشخصي مع Table Hub.",
-    googleContinueBtn: "متابعة",
-    googleProvider: "حساب Google",
-    emailProvider: "حساب بريد إلكتروني"
-  }
-};
-
-// ── Application State ──
-const AppState = {
-  lang: localStorage.getItem("table_hub_lang") || "en",
-  theme: localStorage.getItem("table_hub_theme") || "dark",
-  user: JSON.parse(localStorage.getItem("table_hub_user") || "null"),
-  authMode: "signin",
-  viewMode: "tabs",
-  activeTableId: 1,
-  tables: [],
-  searchQuery: ""
-};
-
-// Dynamic Avatar Gradient Generator from User's Name
-function getAvatarGradient(name) {
-  let hash = 0;
-  const str = name && name.trim() ? name.trim() : "User";
-  for (let i = 0; i < str.length; i++) {
-    hash = str.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const hue1 = Math.abs(hash % 360);
-  const hue2 = (hue1 + 45) % 360;
-  return `linear-gradient(135deg, hsl(${hue1}, 75%, 48%), hsl(${hue2}, 85%, 38%))`;
-}
-
-// Default initial table template
-function createInitialTable(id, num) {
-  const isAr = AppState.lang === "ar";
-  return {
-    id: id,
-    title: isAr ? `جدول ${num}` : `Table ${num}`,
-    colWidths: [200, 180, 160, 160],
-    columns: isAr
-      ? ["الاسم / المهمة", "النوع", "الحالة", "الأولوية"]
-      : ["Item / Task", "Category", "Status", "Priority"],
-    rows: isAr
-      ? [
-          ["تصميم واجهة المستخدم الفاخرة", "تطوير", "مكتمل", "عالي"],
-          ["مقبض تكبير الزاوية السلس التلقائي", "ميزة", "مكتمل", "عالي"],
-          ["تسجيل الدخول مع Google والبريد", "سحابة", "مكتمل", "متوسط"],
-          ["تصدير ملفات Excel و CSV مع UTF-8", "بيانات", "مكتمل", "عالي"]
-        ]
-      : [
-          ["Red & Black Luxury Theme", "UI Design", "Completed", "High"],
-          ["Corner Dynamic Scaling Grip", "Feature", "Ready", "High"],
-          ["Google & Email Cloud Sign In", "Auth", "Active", "Urgent"],
-          ["Excel & UTF-8 CSV Export", "Feature", "Completed", "Normal"]
-        ]
-  };
-}
-
-// ── Initialize App ──
-document.addEventListener("DOMContentLoaded", () => {
-  initCopyright();
-  loadData();
-  applyLanguage(AppState.lang, false);
-  applyTheme(AppState.theme, false);
-  updateAuthUI();
-  bindEvents();
-  renderApp();
-  initGoogleIdentity();
-});
-
-function initCopyright() {
-  const el = document.getElementById("currentYear");
-  if (el) el.textContent = new Date().getFullYear();
-}
-
-// ── User Database & Authentication Storage ──
-function getRegisteredUsers() {
-  const users = localStorage.getItem("table_hub_registered_users");
-  if (!users) {
-    const initialUsers = [
-      {
-        id: 1,
-        name: "Hamza Gamal",
-        email: "thehamzagamal@gmail.com",
-        password: "password123",
-        provider: "google"
-      }
-    ];
-    localStorage.setItem("table_hub_registered_users", JSON.stringify(initialUsers));
-    return initialUsers;
-  }
-  try {
-    return JSON.parse(users);
-  } catch (e) {
-    return [];
-  }
-}
-
-function saveRegisteredUsers(users) {
-  localStorage.setItem("table_hub_registered_users", JSON.stringify(users));
-}
-
-function showAuthError(msg) {
-  const box = document.getElementById("authErrorBox");
-  if (box) {
-    box.textContent = msg;
-    box.style.display = "block";
-  }
-}
-
-function clearAuthError() {
-  const box = document.getElementById("authErrorBox");
-  if (box) {
-    box.textContent = "";
-    box.style.display = "none";
-  }
-}
-
-function getUserDataKey() {
-  return "table_hub_data";
-}
-
-function loadData() {
-  let saved = localStorage.getItem("table_hub_data");
-  if (!saved && AppState.user && AppState.user.email) {
-    saved = localStorage.getItem(`table_hub_data_${AppState.user.email}`);
-  }
-  if (saved) {
-    try {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        AppState.tables = parsed;
-        AppState.activeTableId = AppState.tables[0].id;
-        return;
-      }
-    } catch (e) {
-      console.warn("Resetting tables to default", e);
+(function () {
+  const I18N = {
+    en: {
+      newGrid: "New Grid",
+      views: "Views",
+      allGrids: "All Grids",
+      starred: "Starred",
+      recent: "Recents",
+      overviewSubtitle: "Click any grid to open and edit, or create a new one.",
+      starredSubtitle: "Your starred grids in one place.",
+      noTablesYet: "No grids yet",
+      noStarredYet: "No starred grids yet",
+      createFirstDesc: "Create a clean interactive grid with formulas, formatting, and real-time sync.",
+      renameGrid: "Rename grid",
+      starGrid: "Star",
+      unstarGrid: "Unstar",
+      deleteGrid: "Delete grid",
+      insertMenu: "Insert",
+      deleteMenu: "Delete",
+      insertRowAbove: "New row above",
+      insertRowBelow: "New row below",
+      insertColLeft: "New column left",
+      insertColRight: "New column right",
+      copyCell: "Copy",
+      clearCell: "Clear cell",
+      clearFormat: "Clear formatting",
+      deleteRow: "Delete row",
+      deleteCol: "Delete column",
+      searchGrids: "Search grids",
+      searchPlaceholder: "Search grids by name or cell content...",
+      recentGrids: "Recent grids",
+      matchingGrids: "Matching grids",
+      noMatches: "No matching grids found.",
+      settings: "Settings",
+      settingsSub: "Customize Codev Grid the way you like.",
+      appearance: "Appearance",
+      themeLabel: "Theme",
+      themeDesc: "Choose a comfortable look for your workspace.",
+      dark: "Dark",
+      light: "Light",
+      langLabel: "Language",
+      langDesc: "Switch between English and Arabic (auto RTL/LTR).",
+      yourData: "Your Data",
+      localStorageTitle: "Local Storage",
+      localStorageDesc: "Your grids stay saved in this browser even offline.",
+      syncStatusTitle: "Sync Status",
+      localOnlyDesc: "Saving locally on this device",
+      syncedCloudDesc: "Synced with your Google / CODEV account",
+      exportCsv: "Export CSV",
+      printSheet: "Print",
+      backupJson: "Backup (JSON)",
+      restoreJson: "Restore",
+      portfolioLink: "Hamza Portfolio",
+      profile: "Profile",
+      googleAccount: "Google",
+      emailAccount: "Email",
+      localGuest: "Local guest",
+      localOnly: "Saved on this device",
+      signIn: "Sign in",
+      syncedCloud: "Cloud synced",
+      syncing: "Syncing...",
+      formulaPlaceholder: "Value or =SUM(B2:B5)",
+      authTitle: "Sign in to Codev Grid",
+      authTitleCreate: "Create a Codev Grid account",
+      authSubtitle: "Choose how you'd like to sign in or create an account.",
+      continueGoogle: "Continue with Google",
+      authOr: "OR",
+      useEmailChoice: "Use email",
+      authBack: "Back",
+      authEmailHint: "If this account was created with Google, sign in with Google first, then add an email password from your profile menu.",
+      nameLabel: "Full Name",
+      emailLabel: "Email",
+      passwordLabel: "Password",
+      submitSignIn: "Sign In",
+      submitCreate: "Create Account",
+      noAccount: "Don't have an account?",
+      hasAccount: "Already have an account?",
+      createAccount: "Create an account",
+      signInInstead: "Sign in",
+      accountSyncTitle: "Account & Cloud Sync",
+      syncNow: "Sync Now",
+      signOut: "Sign Out",
+      cannotDeleteLast: "Cannot delete the last remaining grid.",
+      backupRestored: "Backup restored successfully.",
+      invalidBackup: "Invalid backup file.",
+      phoneEmailChoice: "Use phone or email",
+      authEmailTab: "Email",
+      authPhoneTab: "Phone",
+      authPhoneHint: "Enter your number with country code, for example +201012345678.",
+      authPhoneAccountHint: "To use the same grids as Google or email, sign in to that account first.",
+      authPhoneLabel: "Phone number",
+      authSendCode: "Send verification code",
+      authResendCode: "Resend code",
+      authCodeLabel: "Verification code",
+      authVerifyCode: "Verify and continue",
+      authPhoneInvalid: "Enter a valid phone number starting with + and country code.",
+      authCodeInvalid: "Enter the verification code sent to your phone.",
+      authCodeSent: "Verification code sent to your phone.",
+      emptyHeroTitle: "What would you like to organize?",
+      createGridBtn: "Create a Grid",
+      chooseGridType: "Choose Grid Type",
+      tplBlankTitle: "Blank Grid",
+      tplBlankDesc: "Standard empty 6 × 4 interactive grid",
+      tplCompactTitle: "Quick Grid",
+      tplCompactDesc: "Focused 4 × 3 clean grid",
+      tplWeeklyTitle: "Weekly Days Grid",
+      tplWeeklyDesc: "Saturday to Friday with auto-highlighted today",
+      tipDblRenameCorner: "Double-click to label corner",
+      copied: "Copied to clipboard",
+      rowRemoved: "Row deleted",
+      colRemoved: "Column deleted",
+      undo: "Undo",
+      weeklySchedule: "Weekly Schedule",
+      weeklyTitle: "Weekly Schedule",
+      todayBadge: "Today",
+      shortRow: "R",
+      shortCol: "C",
+      confirmDeleteTitle: "Delete non-empty data?",
+      confirmDeleteDesc: "This row or column contains saved values. Delete it anyway?",
+      cancel: "Cancel",
+      confirmDeleteBtn: "Delete",
+      tipSearch: "Search grids (Ctrl+K)",
+      tipCollapse: "Collapse sidebar",
+      tipWeekly: "New Weekly Schedule (Auto Today)",
+      tipToggleRecents: "Toggle recents",
+      tipAccount: "Account",
+      tipResizeSidebar: "Drag to resize sidebar",
+      tipOpenSidebar: "Open sidebar",
+      tipOpenMenu: "Open menu",
+      tipUndo: "Undo (Ctrl+Z)",
+      tipRedo: "Redo (Ctrl+Y)",
+      tipBold: "Bold (Ctrl+B)",
+      tipItalic: "Italic (Ctrl+I)",
+      tipAlignLeft: "Align Left",
+      tipAlignCenter: "Align Center",
+      tipAlignRight: "Align Right",
+      tipTextColor: "Text Color",
+      tipFillColor: "Cell Fill Color",
+      tipAddRow: "Add Row",
+      tipDelRow: "Remove Last Row",
+      tipAddCol: "Add Column",
+      tipDelCol: "Remove Last Column",
+      tipFx: "Formula Bar (Excel fx)",
+      tipApplyFx: "Apply formula",
+      tipLiveClock: "Live Date & Time",
+      tipCloseSearch: "Close search",
+      tipToggleTheme: "Toggle Dark / Light mode",
+      tipDblRenameCol: "Double-click to rename column",
+      tipDblRenameRow: "Double-click to rename row",
+      tipSortCol: "Sort column",
+      tipOptions: "Options",
+      fileProtoAuthErr: "Google popup sign-in requires http/https (or GitHub Pages). Use Email or open via localhost/live site."
+    },
+    ar: {
+      newGrid: "New Grid",
+      views: "العروض",
+      allGrids: "كل الجداول",
+      starred: "المميزة بنجمة",
+      recent: "الأخيرة",
+      overviewSubtitle: "اضغط على أي جدول لفتحه وتعديله، أو أنشئ شبكة جديدة.",
+      starredSubtitle: "جداولك المميزة بنجمة في مكان واحد.",
+      noTablesYet: "لا توجد جداول بعد",
+      noStarredYet: "لا توجد جداول مميزة بنجمة",
+      createFirstDesc: "أنشئ جدولًا تفاعليًا نظيفًا مع المعادلات والتنسيق والمزامنة الفورية.",
+      renameGrid: "إعادة تسمية الجدول",
+      starGrid: "إضافة نجمة",
+      unstarGrid: "إزالة النجمة",
+      deleteGrid: "حذف الجدول",
+      insertMenu: "إدراج",
+      deleteMenu: "حذف",
+      insertRowAbove: "صف جديد بالأعلى",
+      insertRowBelow: "صف جديد بالأسفل",
+      insertColLeft: "عمود جديد لليسار",
+      insertColRight: "عمود جديد لليمين",
+      copyCell: "نسخ",
+      clearCell: "مسح الخلية",
+      clearFormat: "مسح التنسيق",
+      deleteRow: "حذف الصف",
+      deleteCol: "حذف العمود",
+      searchGrids: "ابحث في الجداول",
+      searchPlaceholder: "ابحث باسم الجدول أو محتوى الخلايا...",
+      recentGrids: "الجداول الأخيرة",
+      matchingGrids: "نتائج البحث",
+      noMatches: "لا توجد جداول مطابقة.",
+      settings: "الإعدادات",
+      settingsSub: "خصص Codev Grid بالطريقة اللي تناسبك.",
+      appearance: "المظهر",
+      themeLabel: "السمة",
+      themeDesc: "اختار المظهر المريح لمساحة عملك.",
+      dark: "داكن",
+      light: "فاتح",
+      langLabel: "اللغة",
+      langDesc: "اختر العربية أو الإنجليزية، واتجاه الواجهة هيتغير تلقائيًا.",
+      yourData: "بياناتك",
+      localStorageTitle: "التخزين المحلي",
+      localStorageDesc: "جداولك بتفضل محفوظة في المتصفح حتى من غير إنترنت.",
+      syncStatusTitle: "حالة المزامنة",
+      localOnlyDesc: "حفظ محلي على هذا الجهاز فقط",
+      syncedCloudDesc: "متزامن مع حساب Google / CODEV",
+      exportCsv: "تصدير CSV",
+      printSheet: "طباعة",
+      backupJson: "نسخ احتياطي (JSON)",
+      restoreJson: "استعادة",
+      portfolioLink: "موقع حمزة الرئيسي",
+      profile: "الملف الشخصي",
+      googleAccount: "Google",
+      emailAccount: "Email",
+      localGuest: "زائر محلي",
+      localOnly: "محفوظ على هذا الجهاز",
+      signIn: "تسجيل الدخول",
+      syncedCloud: "متزامن سحابيًا",
+      syncing: "جاري المزامنة...",
+      formulaPlaceholder: "اكتب قيمة أو معادلة (مثل =SUM(B2:B5))",
+      authTitle: "تسجيل الدخول إلى Codev Grid",
+      authTitleCreate: "إنشاء حساب في Codev Grid",
+      authSubtitle: "اختر الطريقة التي تريد تسجيل الدخول بها أو إنشاء حساب.",
+      continueGoogle: "المتابعة باستخدام Google",
+      authOr: "أو",
+      useEmailChoice: "استخدام البريد الإلكتروني",
+      authBack: "رجوع",
+      authEmailHint: "لو تم إنشاء الحساب عبر Google، سجّل الدخول بـ Google أولًا ثم أضف كلمة مرور من قائمة الحساب.",
+      nameLabel: "الاسم الكامل",
+      emailLabel: "البريد الإلكتروني",
+      passwordLabel: "كلمة المرور",
+      submitSignIn: "تسجيل الدخول",
+      submitCreate: "إنشاء حساب",
+      noAccount: "ليس لديك حساب؟",
+      hasAccount: "لديك حساب بالفعل؟",
+      createAccount: "إنشاء حساب جديد",
+      signInInstead: "تسجيل الدخول",
+      accountSyncTitle: "الحساب والمزامنة السحابية",
+      syncNow: "مزامنة الآن",
+      signOut: "تسجيل الخروج",
+      cannotDeleteLast: "لا يمكن حذف آخر جدول متبقي.",
+      backupRestored: "تمت استعادة النسخة الاحتياطية بنجاح.",
+      invalidBackup: "ملف النسخة الاحتياطية غير صالح.",
+      phoneEmailChoice: "استخدام الهاتف أو البريد",
+      authEmailTab: "البريد الإلكتروني",
+      authPhoneTab: "الهاتف",
+      authPhoneHint: "أدخل رقمك مسبوقًا بمفتاح الدولة مثل ‎+201012345678.",
+      authPhoneAccountHint: "لاستخدام نفس الجداول مع Google أو البريد، سجّل الدخول بذلك الحساب أولًا.",
+      authPhoneLabel: "رقم الهاتف",
+      authSendCode: "إرسال رمز التحقق",
+      authResendCode: "إعادة إرسال الرمز",
+      authCodeLabel: "رمز التحقق",
+      authVerifyCode: "تأكيد ومتابعة",
+      authPhoneInvalid: "أدخل رقم هاتف صحيح يبدأ بـ + ومفتاح الدولة.",
+      authCodeInvalid: "أدخل رمز التحقق المرسل لهاتفك.",
+      authCodeSent: "تم إرسال رمز التحقق إلى هاتفك.",
+      emptyHeroTitle: "إيه اللي تحب تنظمه؟",
+      createGridBtn: "New Grid",
+      chooseGridType: "اختر نوع الشبكة",
+      tplBlankTitle: "شبكة فارغة",
+      tplBlankDesc: "شبكة قياسية فاضية 6 × 4",
+      tplCompactTitle: "شبكة سريعة",
+      tplCompactDesc: "شبكة مصغّرة 4 × 3",
+      tplWeeklyTitle: "جدول الأيام الأسبوعي",
+      tplWeeklyDesc: "من السبت للجمعة مع تمييز اليوم تلقائيًا",
+      tipDblRenameCorner: "اضغط مرتين لتسمية الزاوية",
+      copied: "تم النسخ",
+      rowRemoved: "تم حذف الصف",
+      colRemoved: "تم حذف العمود",
+      undo: "تراجع",
+      weeklySchedule: "الجدول الأسبوعي",
+      weeklyTitle: "جدول الأسبوع",
+      todayBadge: "اليوم",
+      shortRow: "ص",
+      shortCol: "ع",
+      confirmDeleteTitle: "حذف بيانات غير فارغة؟",
+      confirmDeleteDesc: "هذا الصف أو العمود يحتوي على بيانات مكتوبة. هل تريد حذفه؟",
+      cancel: "إلغاء",
+      confirmDeleteBtn: "حذف",
+      tipSearch: "بحث في الجداول (Ctrl+K)",
+      tipCollapse: "إغلاق القائمة الجانبية",
+      tipWeekly: "جدول أسبوعي جديد (يميز اليوم تلقائيًا)",
+      tipToggleRecents: "إظهار / إخفاء الأخيرة",
+      tipAccount: "الحساب",
+      tipResizeSidebar: "اسحب لتغيير العرض",
+      tipOpenSidebar: "فتح القائمة الجانبية",
+      tipOpenMenu: "فتح القائمة",
+      tipUndo: "تراجع (Ctrl+Z)",
+      tipRedo: "إعادة (Ctrl+Y)",
+      tipBold: "عريض (Ctrl+B)",
+      tipItalic: "مائل (Ctrl+I)",
+      tipAlignLeft: "محاذاة لليسار",
+      tipAlignCenter: "توسيط",
+      tipAlignRight: "محاذاة لليمين",
+      tipTextColor: "لون الخط",
+      tipFillColor: "لون الخلفية",
+      tipAddRow: "إضافة صف",
+      tipDelRow: "حذف آخر صف",
+      tipAddCol: "إضافة عمود",
+      tipDelCol: "حذف آخر عمود",
+      tipFx: "شريط المعادلات (Excel fx)",
+      tipApplyFx: "تطبيق المعادلة",
+      tipLiveClock: "اليوم والوقت الحالي",
+      tipCloseSearch: "إغلاق البحث",
+      tipToggleTheme: "تبديل الوضع الليلي / النهاري",
+      tipDblRenameCol: "اضغط مرتين لتعديل اسم العمود",
+      tipDblRenameRow: "اضغط مرتين لتعديل اسم الصف",
+      tipSortCol: "فرز العمود",
+      tipOptions: "خيارات",
+      fileProtoAuthErr: "تسجيل الدخول بـ Google يحتاج فتح الموقع عبر https/localhost (أو رابط GitHub Pages). استخدم البريد الإلكتروني أو افتحه من الرابط المباشر."
     }
-  }
-  if (!AppState.tables || AppState.tables.length === 0) {
-    AppState.tables = [createInitialTable(1, 1)];
-    AppState.activeTableId = 1;
-  }
-}
-
-function saveData(silent = false) {
-  localStorage.setItem("table_hub_data", JSON.stringify(AppState.tables));
-  if (AppState.user && AppState.user.email) {
-    localStorage.setItem(`table_hub_data_${AppState.user.email}`, JSON.stringify(AppState.tables));
-  }
-  if (!silent) {
-    showToast(I18N[AppState.lang].toastSaved, "check");
-  }
-}
-
-// ── Language Toggle (EN / AR) ──
-function applyLanguage(lang, shouldRender = true) {
-  AppState.lang = lang;
-  localStorage.setItem("table_hub_lang", lang);
-
-  const html = document.documentElement;
-  html.lang = lang;
-  html.dir = lang === "ar" ? "rtl" : "ltr";
-
-  // Static translations
-  document.querySelectorAll("[data-i18n]").forEach((el) => {
-    const key = el.getAttribute("data-i18n");
-    if (I18N[lang][key]) el.textContent = I18N[lang][key];
-  });
-
-  // Placeholder translations
-  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
-    const key = el.getAttribute("data-i18n-placeholder");
-    if (I18N[lang][key]) el.placeholder = I18N[lang][key];
-  });
-
-  // Language button label
-  const langBtnText = document.getElementById("langBtnText");
-  if (langBtnText) langBtnText.textContent = I18N[lang].langSwitch;
-
-  updateAuthUI();
-
-  if (shouldRender) renderApp();
-}
-
-function toggleLanguage() {
-  const nextLang = AppState.lang === "en" ? "ar" : "en";
-  applyLanguage(nextLang, true);
-}
-
-// ── Theme Toggle (Dark / Light) ──
-function applyTheme(theme, save = true) {
-  AppState.theme = theme;
-  if (save) localStorage.setItem("table_hub_theme", theme);
-  document.documentElement.setAttribute("data-theme", theme);
-}
-
-function toggleTheme() {
-  const nextTheme = AppState.theme === "dark" ? "light" : "dark";
-  applyTheme(nextTheme, true);
-}
-
-// ── Authentication Management (Google & Email) ──
-function updateAuthUI() {
-  const authBtn = document.getElementById("authBtn");
-  const dropdown = document.getElementById("userProfileDropdown");
-  if (!authBtn) return;
-
-  if (AppState.user) {
-    const rawName = AppState.user.name || AppState.user.email || "User";
-    const initial = rawName.trim().charAt(0).toUpperCase();
-    const firstName = rawName.trim().split(" ")[0];
-    const gradient = getAvatarGradient(rawName);
-
-    authBtn.innerHTML = `
-      <div class="user-avatar-circle" style="background:${gradient};">${escapeHtml(initial)}</div>
-      <span>${escapeHtml(firstName)}</span>
-    `;
-    authBtn.title = `${AppState.user.email}`;
-
-    // Update Dropdown Contents
-    const dropAvatar = document.getElementById("dropdownAvatar");
-    const dropName = document.getElementById("dropdownName");
-    const dropEmail = document.getElementById("dropdownEmail");
-    const dropBadge = document.getElementById("dropdownBadge");
-
-    if (dropAvatar) {
-      dropAvatar.textContent = initial;
-      dropAvatar.style.background = gradient;
-    }
-    if (dropName) dropName.textContent = rawName;
-    if (dropEmail) dropEmail.textContent = AppState.user.email;
-    if (dropBadge) {
-      dropBadge.textContent = AppState.user.provider === "google"
-        ? I18N[AppState.lang].googleProvider
-        : I18N[AppState.lang].emailProvider;
-    }
-  } else {
-    authBtn.innerHTML = `
-      <i class="fa-solid fa-user"></i>
-      <span id="authBtnText">${I18N[AppState.lang].signIn}</span>
-    `;
-    authBtn.title = I18N[AppState.lang].signIn;
-    if (dropdown) dropdown.style.display = "none";
-  }
-}
-
-function handleAuthBtnClick(e) {
-  e.stopPropagation();
-  if (AppState.user) {
-    // Toggle Profile Dropdown
-    const dropdown = document.getElementById("userProfileDropdown");
-    if (dropdown) {
-      dropdown.style.display = dropdown.style.display === "none" ? "block" : "none";
-    }
-  } else {
-    openAuthModal();
-  }
-}
-
-function openAuthModal() {
-  clearAuthError();
-  initGoogleIdentity();
-  const modal = document.getElementById("authModal");
-  if (modal) modal.style.display = "flex";
-}
-
-function closeAuthModal() {
-  clearAuthError();
-  const modal = document.getElementById("authModal");
-  if (modal) modal.style.display = "none";
-}
-
-function toggleAuthMode() {
-  AppState.authMode = AppState.authMode === "signin" ? "signup" : "signin";
-  const isSignIn = AppState.authMode === "signin";
-  const i18n = I18N[AppState.lang];
-
-  clearAuthError();
-
-  const titleEl = document.getElementById("authModalTitle");
-  const submitBtn = document.getElementById("authSubmitBtn");
-  const toggleText = document.getElementById("authToggleText");
-  const switchBtn = document.getElementById("authSwitchModeBtn");
-  const nameGroup = document.getElementById("authNameGroup");
-
-  if (titleEl) titleEl.textContent = isSignIn ? i18n.authTitle : i18n.authTitleSignUp;
-  if (submitBtn) submitBtn.textContent = isSignIn ? i18n.submitSignIn : i18n.submitSignUp;
-  if (toggleText) toggleText.textContent = isSignIn ? i18n.noAccount : i18n.haveAccount;
-  if (switchBtn) switchBtn.textContent = isSignIn ? i18n.createAccount : i18n.loginPrompt;
-  if (nameGroup) nameGroup.style.display = isSignIn ? "none" : "flex";
-}
-
-// ── Google OAuth Client Configuration ──
-// معرّف العميل الرسمي لـ Google Cloud الخاص بـ Table Hub
-const GOOGLE_CLIENT_ID = "592566520210-4ftbc8sf9ftost7s7h7t6ud8nq1mu55v.apps.googleusercontent.com";
-
-function decodeJwtResponse(token) {
-  try {
-    const base64Url = token.split(".")[1];
-    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-    const jsonPayload = decodeURIComponent(
-      atob(base64)
-        .split("")
-        .map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-        .join("")
-    );
-    return JSON.parse(jsonPayload);
-  } catch (e) {
-    return null;
-  }
-}
-
-function handleGoogleCredentialResponse(response) {
-  if (!response || !response.credential) return;
-  const payload = decodeJwtResponse(response.credential);
-  if (payload && payload.email) {
-    const user = {
-      id: Date.now(),
-      name: payload.name || payload.given_name || payload.email.split("@")[0],
-      email: payload.email,
-      provider: "google",
-      picture: payload.picture
-    };
-    completeGoogleLogin(user);
-  }
-}
-
-// تهيئة زر جوجل الرسمي ونظام Google Identity Services
-function initGoogleIdentity() {
-  if (location.protocol.startsWith("http") && window.google && window.google.accounts && window.google.accounts.id) {
-    try {
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleGoogleCredentialResponse,
-        auto_select: false
-      });
-    } catch (e) {
-      console.warn("Google Identity init warning:", e);
-    }
-  }
-}
-
-// ── Genuine Google OAuth Account Chooser ──
-function openGoogleOAuthModal() {
-  closeAuthModal();
-  showGoogleAccountChooserModal();
-}
-
-function showGoogleAccountChooserModal() {
-  const modal = document.getElementById("googleOAuthModal");
-  if (!modal) return;
-
-  const users = getRegisteredUsers().filter(u => u.provider === "google");
-  const listEl = document.getElementById("googleAccountList");
-  const emailInput = document.getElementById("googleEmailInput");
-  const nameInput = document.getElementById("googleNameInput");
-
-  if (listEl) {
-    listEl.innerHTML = "";
-    if (users.length > 0) {
-      users.forEach(u => {
-        const item = document.createElement("div");
-        item.className = "google-account-item";
-        const initial = (u.name || "G")[0].toUpperCase();
-        const gradient = getAvatarGradient(u.name);
-        item.innerHTML = `
-          <div class="google-account-avatar" style="background:${gradient};">${escapeHtml(initial)}</div>
-          <div class="google-account-text">
-            <span class="google-account-name">${escapeHtml(u.name)}</span>
-            <span class="google-account-email">${escapeHtml(u.email)}</span>
-          </div>
-        `;
-        item.addEventListener("click", () => {
-          completeGoogleLogin(u);
-        });
-        listEl.appendChild(item);
-      });
-    }
-  }
-
-  if (emailInput) emailInput.value = "";
-  if (nameInput) nameInput.value = "";
-
-  modal.style.display = "flex";
-}
-
-function closeGoogleOAuthModal() {
-  const modal = document.getElementById("googleOAuthModal");
-  if (modal) modal.style.display = "none";
-}
-
-function handleGoogleConfirm() {
-  const emailInput = document.getElementById("googleEmailInput");
-  const nameInput = document.getElementById("googleNameInput");
-
-  const email = emailInput ? emailInput.value.trim().toLowerCase() : "";
-  let name = nameInput ? nameInput.value.trim() : "";
-
-  if (!email || !email.includes("@") || !email.includes(".")) {
-    showToast(I18N[AppState.lang].errInvalidEmail, "trash");
-    if (emailInput) emailInput.focus();
-    return;
-  }
-
-  if (!name) {
-    const raw = email.split("@")[0];
-    name = raw.charAt(0).toUpperCase() + raw.slice(1);
-  }
-
-  const users = getRegisteredUsers();
-  let existingUser = users.find(u => u.email.toLowerCase() === email);
-
-  if (!existingUser) {
-    existingUser = {
-      id: Date.now(),
-      name: name,
-      email: email,
-      provider: "google",
-      createdAt: new Date().toISOString()
-    };
-    users.push(existingUser);
-    saveRegisteredUsers(users);
-  } else {
-    existingUser.name = name;
-    saveRegisteredUsers(users);
-  }
-
-  completeGoogleLogin(existingUser);
-}
-
-function completeGoogleLogin(user) {
-  AppState.user = {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    provider: "google"
   };
 
-  localStorage.setItem("table_hub_user", JSON.stringify(AppState.user));
-  saveData(true);
-  updateAuthUI();
-  closeGoogleOAuthModal();
-  renderApp();
-  showToast(I18N[AppState.lang].authSuccessToast.replace("{name}", user.name), "check");
-}
+  let lang = localStorage.getItem("table_hub_lang") || "en";
+  let theme = localStorage.getItem("table_hub_theme") || "dark";
+  function t(k) { return I18N[lang]?.[k] || I18N.en[k] || k; }
 
-function handleFormAuthSubmit() {
-  clearAuthError();
-  const i18n = I18N[AppState.lang];
-  const emailInput = document.getElementById("authEmailInput");
-  const passInput = document.getElementById("authPasswordInput");
-  const nameInput = document.getElementById("authNameInput");
-
-  const email = emailInput ? emailInput.value.trim().toLowerCase() : "";
-  const password = passInput ? passInput.value : "";
-  const name = nameInput ? nameInput.value.trim() : "";
-
-  if (!email || !email.includes("@") || !email.includes(".")) {
-    showAuthError(i18n.errInvalidEmail);
-    return;
+  function colLabel(idx) {
+    let s = "";
+    let n = idx;
+    while (n >= 0) {
+      s = String.fromCharCode(65 + (n % 26)) + s;
+      n = Math.floor(n / 26) - 1;
+    }
+    return s;
   }
 
-  if (password.length < 6) {
-    showAuthError(i18n.errShortPassword);
-    return;
+  function parseCellRef(ref) {
+    const m = /^([A-Z]+)(\d+)$/i.exec(ref.trim());
+    if (!m) return null;
+    let col = 0;
+    const letters = m[1].toUpperCase();
+    for (let i = 0; i < letters.length; i++) col = col * 26 + (letters.charCodeAt(i) - 64);
+    return { r: parseInt(m[2], 10) - 1, c: col - 1 };
   }
 
-  const users = getRegisteredUsers();
-
-  if (AppState.authMode === "signup") {
-    if (!name) {
-      showAuthError(i18n.errNameRequired);
-      return;
-    }
-    const exists = users.some(u => u.email.toLowerCase() === email);
-    if (exists) {
-      showAuthError(i18n.errEmailExists);
-      return;
-    }
-
-    const newUser = {
-      id: Date.now(),
-      name: name,
-      email: email,
-      password: password,
-      provider: "email",
-      createdAt: new Date().toISOString()
+  function makeDefaultSheet(id, name, rowsData) {
+    const data = rowsData || Array.from({ length: 6 }, () => ["", "", "", ""]);
+    const cols = data[0]?.length || 4;
+    return {
+      id: id || "sh_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      name: name || "Grid 1",
+      starred: false,
+      updatedAt: Date.now(),
+      data,
+      formats: {},
+      cornerLabel: "",
+      colWidths: Array.from({ length: cols }, () => 165),
+      colHeaders: Array.from({ length: cols }, (_, i) => colLabel(i)),
+      rowHeaders: Array.from({ length: data.length }, (_, i) => String(i + 1))
     };
-    users.push(newUser);
-    saveRegisteredUsers(users);
+  }
 
-    AppState.user = {
-      id: newUser.id,
-      name: newUser.name,
-      email: newUser.email,
-      provider: "email"
+  function normalizeSheet(s, idx) {
+    if (!s || !Array.isArray(s.data) || !s.data.length) return makeDefaultSheet(null, `Grid ${idx + 1}`);
+    const cols = s.data[0]?.length || 1;
+    if (!Array.isArray(s.colWidths) || s.colWidths.length !== cols) s.colWidths = Array.from({ length: cols }, (_, i) => s.colWidths?.[i] || 165);
+    if (!Array.isArray(s.colHeaders) || s.colHeaders.length !== cols) s.colHeaders = Array.from({ length: cols }, (_, i) => s.colHeaders?.[i] || colLabel(i));
+    if (!Array.isArray(s.rowHeaders) || s.rowHeaders.length !== s.data.length) s.rowHeaders = Array.from({ length: s.data.length }, (_, i) => s.rowHeaders?.[i] || String(i + 1));
+    if (!s.formats || typeof s.formats !== "object") s.formats = {};
+    if (typeof s.cornerLabel !== "string") s.cornerLabel = "";
+    if (typeof s.starred !== "boolean") s.starred = false;
+    if (!s.updatedAt) s.updatedAt = Date.now();
+    return s;
+  }
+
+  let sheets = [];
+  let hasStoredSheets = false;
+  try {
+    const rawStr = localStorage.getItem("tablehub_sheets_v2");
+    if (rawStr !== null) {
+      hasStoredSheets = true;
+      const raw = JSON.parse(rawStr);
+      if (Array.isArray(raw)) sheets = raw.map(normalizeSheet);
+    }
+  } catch {}
+  if (!hasStoredSheets && !sheets.length) sheets = [makeDefaultSheet("sh_1", "Grid 1")];
+
+  let activeSheetId = localStorage.getItem("tablehub_active_sheet_v2") || (sheets[0]?.id || "");
+  if (sheets.length && !sheets.some(s => s.id === activeSheetId)) activeSheetId = sheets[0].id;
+  let currentMode = localStorage.getItem("tablehub_view_mode") || "editor"; // "editor" | "all" | "starred"
+
+  let selected = { r: 0, c: 0 };
+  let selAnchor = { r: 0, c: 0 };
+  let selFocus = { r: 0, c: 0 };
+  let isSelectingRange = false;
+  let editingCell = null;
+  let undoStack = [];
+  let redoStack = [];
+  let sortState = { col: -1, asc: true };
+  let contextTargetSheetId = null;
+  let cellContextCoords = null;
+
+  // DOM
+  const sidebar = document.getElementById("sidebar");
+  const sidebarOverlay = document.getElementById("sidebarOverlay");
+  const sidebarResizeHandle = document.getElementById("sidebarResizeHandle");
+  const sidebarSheetsList = document.getElementById("sidebarSheetsList");
+  const userProfileDropdown = document.getElementById("userProfileDropdown");
+  const railPopover = document.getElementById("railPopover");
+  const emptyWorkspaceView = document.getElementById("emptyWorkspaceView");
+  const allTablesView = document.getElementById("allTablesView");
+  const tableEditorView = document.getElementById("tableEditorView");
+  const tablesCardsGrid = document.getElementById("tablesCardsGrid");
+  const sheetTitleInput = document.getElementById("sheetTitleInput");
+  const sheetDimsBadge = document.getElementById("sheetDimsBadge");
+  const formulaInput = document.getElementById("formulaInput");
+  const cellRefBadge = document.getElementById("cellRefBadge");
+  const sheetThead = document.getElementById("sheetThead");
+  const sheetTbody = document.getElementById("sheetTbody");
+  const sheetContextMenu = document.getElementById("sheetContextMenu");
+  const cellContextMenu = document.getElementById("cellContextMenu");
+  const searchModal = document.getElementById("searchModal");
+  const searchModalInput = document.getElementById("searchModalInput");
+  const searchResults = document.getElementById("searchResults");
+  const searchResultsTitle = document.getElementById("searchResultsTitle");
+  const toastEl = document.getElementById("toast");
+
+  function getActiveSheet() {
+    return sheets.find(s => s.id === activeSheetId) || sheets[0];
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function showToast(msg, withUndo = false) {
+    if (!toastEl) return;
+    const msgEl = document.getElementById("toastMessage");
+    const undoBtnEl = document.getElementById("toastUndoBtn");
+    if (msgEl) msgEl.textContent = msg;
+    if (undoBtnEl) undoBtnEl.hidden = !withUndo;
+    toastEl.hidden = false;
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(() => { toastEl.hidden = true; }, withUndo ? 4200 : 2200);
+  }
+  document.getElementById("toastUndoBtn")?.addEventListener("click", () => {
+    toastEl.hidden = true;
+    document.getElementById("undoBtn")?.click();
+  });
+
+  function getRange() {
+    return {
+      rMin: Math.min(selAnchor.r, selFocus.r),
+      rMax: Math.max(selAnchor.r, selFocus.r),
+      cMin: Math.min(selAnchor.c, selFocus.c),
+      cMax: Math.max(selAnchor.c, selFocus.c)
     };
-
-    localStorage.setItem("table_hub_user", JSON.stringify(AppState.user));
-    saveData(true);
-    updateAuthUI();
-    closeAuthModal();
-    renderApp();
-    showToast(i18n.authSuccessToast.replace("{name}", newUser.name), "check");
-  } else {
-    const user = users.find(u => u.email.toLowerCase() === email);
-    if (!user) {
-      showAuthError(i18n.errUserNotFound);
-      return;
-    }
-
-    if (user.password && user.password !== password) {
-      showAuthError(i18n.errWrongPassword);
-      return;
-    }
-
-    AppState.user = {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      provider: user.provider || "email"
-    };
-
-    localStorage.setItem("table_hub_user", JSON.stringify(AppState.user));
-    saveData(true);
-    updateAuthUI();
-    closeAuthModal();
-    renderApp();
-    showToast(i18n.authSuccessToast.replace("{name}", user.name), "check");
-  }
-}
-
-// ── Event Bindings ──
-function bindEvents() {
-  document.getElementById("themeToggleBtn")?.addEventListener("click", toggleTheme);
-  document.getElementById("langToggleBtn")?.addEventListener("click", toggleLanguage);
-  document.getElementById("viewToggleBtn")?.addEventListener("click", toggleViewMode);
-  document.getElementById("exportAllBtn")?.addEventListener("click", exportAllJSON);
-
-  // Auth Button (Opens modal or toggles dropdown)
-  document.getElementById("authBtn")?.addEventListener("click", handleAuthBtnClick);
-  document.getElementById("authCloseBtn")?.addEventListener("click", closeAuthModal);
-  document.getElementById("authSwitchModeBtn")?.addEventListener("click", toggleAuthMode);
-  document.getElementById("googleSignInBtn")?.addEventListener("click", openGoogleOAuthModal);
-
-  // Google OAuth Modal Events
-  document.getElementById("googleOAuthCancelBtn")?.addEventListener("click", closeGoogleOAuthModal);
-  document.getElementById("googleOAuthConfirmBtn")?.addEventListener("click", handleGoogleConfirm);
-
-  // Dropdown Sign Out
-  document.getElementById("dropdownSignOutBtn")?.addEventListener("click", () => {
-    AppState.user = null;
-    localStorage.removeItem("table_hub_user");
-    saveData(true);
-    updateAuthUI();
-    renderApp();
-    showToast(I18N[AppState.lang].authSignedOutToast, "check");
-  });
-
-  // Close dropdown on outside click
-  document.addEventListener("click", (e) => {
-    const dropdown = document.getElementById("userProfileDropdown");
-    const authBtn = document.getElementById("authBtn");
-    if (dropdown && dropdown.style.display !== "none") {
-      if (!dropdown.contains(e.target) && !authBtn?.contains(e.target)) {
-        dropdown.style.display = "none";
-      }
-    }
-  });
-
-  document.getElementById("emailAuthForm")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    handleFormAuthSubmit();
-  });
-
-  // Search
-  const searchInput = document.getElementById("globalSearchInput");
-  const clearBtn = document.getElementById("clearSearchBtn");
-
-  searchInput?.addEventListener("input", (e) => {
-    AppState.searchQuery = e.target.value.trim().toLowerCase();
-    if (clearBtn) clearBtn.style.display = AppState.searchQuery ? "block" : "none";
-    filterTableCells();
-  });
-
-  clearBtn?.addEventListener("click", () => {
-    if (searchInput) searchInput.value = "";
-    AppState.searchQuery = "";
-    clearBtn.style.display = "none";
-    filterTableCells();
-  });
-
-  // Scaling Controls (+1 / -1 / Reset)
-  document.getElementById("addTableBtn")?.addEventListener("click", () => addTable());
-  document.getElementById("quickAddTabBtn")?.addEventListener("click", () => addTable());
-  document.getElementById("removeTableBtn")?.addEventListener("click", () => removeLastTable());
-  document.getElementById("resetTablesBtn")?.addEventListener("click", () => resetAllTables());
-}
-
-// ── View Mode (Tabs vs Grid) ──
-function toggleViewMode() {
-  AppState.viewMode = AppState.viewMode === "tabs" ? "grid" : "tabs";
-  renderApp();
-}
-
-// ── Table Scaling (+1 / -1) ──
-function addTable(clonedData = null) {
-  const nextId =
-    AppState.tables.length > 0
-      ? Math.max(...AppState.tables.map(t => t.id)) + 1
-      : 1;
-  const nextNum = AppState.tables.length + 1;
-
-  const newTable = clonedData
-    ? {
-        ...clonedData,
-        id: nextId,
-        title: clonedData.title + (AppState.lang === "ar" ? " (نسخة)" : " (Copy)")
-      }
-    : createInitialTable(nextId, nextNum);
-
-  AppState.tables.push(newTable);
-  AppState.activeTableId = nextId;
-
-  saveData(true);
-  renderApp();
-  showToast(I18N[AppState.lang].toastAdded.replace("{n}", nextNum), "plus");
-}
-
-function removeLastTable() {
-  if (AppState.tables.length <= 1) return;
-
-  const target = AppState.tables[AppState.tables.length - 1];
-  const targetNum = AppState.tables.length;
-
-  AppState.tables.pop();
-  if (AppState.activeTableId === target.id) {
-    AppState.activeTableId = AppState.tables[AppState.tables.length - 1].id;
   }
 
-  saveData(true);
-  renderApp();
-  showToast(I18N[AppState.lang].toastRemoved.replace("{n}", targetNum), "trash");
-}
-
-function removeTableById(tableId) {
-  if (AppState.tables.length <= 1) return;
-
-  const targetIdx = AppState.tables.findIndex(t => t.id === tableId);
-  if (targetIdx === -1) return;
-
-  AppState.tables.splice(targetIdx, 1);
-  if (AppState.activeTableId === tableId) {
-    AppState.activeTableId = AppState.tables[Math.max(0, targetIdx - 1)].id;
+  function setSingleSelection(r, c) {
+    selected = { r, c };
+    selAnchor = { r, c };
+    selFocus = { r, c };
   }
 
-  saveData(true);
-  renderApp();
-  showToast(I18N[AppState.lang].toastRemoved.replace("{n}", targetIdx + 1), "trash");
-}
-
-function resetAllTables() {
-  if (AppState.tables.length <= 1) return;
-
-  openCustomModal(
-    I18N[AppState.lang].confirmResetTitle,
-    I18N[AppState.lang].confirmResetMsg,
-    () => {
-      AppState.tables = [AppState.tables[0]];
-      AppState.activeTableId = AppState.tables[0].id;
-      saveData(true);
-      renderApp();
+  function forEachSelectedCell(fn) {
+    const { rMin, rMax, cMin, cMax } = getRange();
+    for (let r = rMin; r <= rMax; r++) {
+      for (let c = cMin; c <= cMax; c++) fn(r, c);
     }
-  );
-}
+  }
 
-function duplicateCurrentTable(tableId) {
-  const source = AppState.tables.find(t => t.id === tableId);
-  if (!source) return;
-  const clone = JSON.parse(JSON.stringify(source));
-  addTable(clone);
-}
+  function snapshotSheet(s) {
+    if (!s) return "";
+    return JSON.stringify({
+      data: s.data,
+      formats: s.formats,
+      colWidths: s.colWidths,
+      colHeaders: s.colHeaders,
+      rowHeaders: s.rowHeaders,
+      cornerLabel: s.cornerLabel || "",
+      name: s.name,
+      selected: { ...selected },
+      selAnchor: { ...selAnchor },
+      selFocus: { ...selFocus }
+    });
+  }
 
-function clearCurrentTable(tableId) {
-  const table = AppState.tables.find(t => t.id === tableId);
-  if (!table) return;
+  function pushUndo(customSnapshot = null) {
+    const s = getActiveSheet();
+    undoStack.push(customSnapshot || snapshotSheet(s));
+    if (undoStack.length > 60) undoStack.shift();
+    redoStack = [];
+  }
 
-  openCustomModal(
-    I18N[AppState.lang].confirmClearTitle,
-    I18N[AppState.lang].confirmClearMsg.replace("{name}", table.title),
-    () => {
-      table.rows = table.rows.map(row => row.map(() => ""));
-      saveData(true);
-      renderApp();
-    }
-  );
-}
+  function saveState(sync = true) {
+    const s = getActiveSheet();
+    if (s) s.updatedAt = Date.now();
+    localStorage.setItem("tablehub_sheets_v2", JSON.stringify(sheets));
+    localStorage.setItem("tablehub_active_sheet_v2", activeSheetId);
+    localStorage.setItem("tablehub_view_mode", currentMode);
+    if (sync) window.TableCloudSync?.pushState();
+  }
 
-// ── Rendering Engine ──
-function renderApp() {
-  renderTabs();
-  renderTables();
-  updateSummaryStrip();
-}
+  // Formula evaluation (Excel-compatible: SUM, AVERAGE, MIN, MAX, COUNT, COUNTA, ROUND, IF)
+  function evalCell(sheet, r, c, visited = new Set()) {
+    const key = `${r},${c}`;
+    if (visited.has(key)) return "#CYCLE!";
+    const raw = String(sheet.data?.[r]?.[c] ?? "");
+    if (!raw.startsWith("=")) return raw;
+    const expr = raw.slice(1).trim();
+    const nextVisited = new Set(visited);
+    nextVisited.add(key);
 
-function renderTabs() {
-  const container = document.getElementById("tabsContainer");
-  if (!container) return;
+    try {
+      const resolveVal = tok => {
+        const clean = tok.trim();
+        const ref = parseCellRef(clean);
+        if (ref) return evalCell(sheet, ref.r, ref.c, nextVisited);
+        return clean.replace(/^["']|["']$/g, "");
+      };
 
-  container.innerHTML = "";
-
-  AppState.tables.forEach((table, idx) => {
-    const tab = document.createElement("div");
-    tab.className = `tab-item ${table.id === AppState.activeTableId ? "active" : ""}`;
-    tab.innerHTML = `
-      <span 
-        class="tab-name" 
-        contenteditable="true" 
-        spellcheck="false" 
-        title="${AppState.lang === "ar" ? "انقر لتعديل اسم الجدول" : "Click to rename table"}"
-      >${escapeHtml(table.title || `Table ${idx + 1}`)}</span>
-      ${
-        AppState.tables.length > 1
-          ? `<i class="fa-solid fa-xmark tab-close-x" title="Close" data-id="${table.id}"></i>`
-          : ""
+      const ifMatch = /^IF\(\s*([^,]+?)\s*(>=|<=|!=|<>|=|>|<)\s*([^,]+?)\s*,\s*([^,]+?)\s*,\s*([^)]+?)\s*\)$/i.exec(expr);
+      if (ifMatch) {
+        const left = resolveVal(ifMatch[1]);
+        const op = ifMatch[2];
+        const right = resolveVal(ifMatch[3]);
+        const ln = parseFloat(left), rn = parseFloat(right);
+        const bothNum = !Number.isNaN(ln) && !Number.isNaN(rn);
+        const a = bothNum ? ln : left, b = bothNum ? rn : right;
+        let cond = false;
+        if (op === ">") cond = a > b;
+        else if (op === "<") cond = a < b;
+        else if (op === ">=") cond = a >= b;
+        else if (op === "<=") cond = a <= b;
+        else if (op === "=" || op === "==") cond = a == b;
+        else if (op === "!=" || op === "<>") cond = a != b;
+        return String(resolveVal(cond ? ifMatch[4] : ifMatch[5]));
       }
-    `;
 
-    const tabNameEl = tab.querySelector(".tab-name");
-
-    // Click on tab switches active table
-    tab.addEventListener("click", (e) => {
-      if (e.target.classList.contains("tab-close-x")) return;
-      if (e.target === tabNameEl) {
-        // Just select active table without rebuilding DOM so cursor is preserved
-        if (AppState.activeTableId !== table.id) {
-          AppState.activeTableId = table.id;
-          renderApp();
-          const freshTabName = document.querySelector(`.tab-item.active .tab-name`);
-          if (freshTabName) freshTabName.focus();
+      const resolvedFn = expr.replace(/(SUM|AVERAGE|AVG|MIN|MAX|COUNTA|COUNT)\(([A-Z]+\d+):([A-Z]+\d+)\)/gi, (_, fn, a, b) => {
+        const p1 = parseCellRef(a), p2 = parseCellRef(b);
+        if (!p1 || !p2) return "0";
+        const rMin = Math.min(p1.r, p2.r), rMax = Math.max(p1.r, p2.r);
+        const cMin = Math.min(p1.c, p2.c), cMax = Math.max(p1.c, p2.c);
+        const nums = [];
+        let nonEmpty = 0;
+        for (let rr = rMin; rr <= rMax; rr++) {
+          for (let cc = cMin; cc <= cMax; cc++) {
+            const rawVal = String(evalCell(sheet, rr, cc, nextVisited) ?? "").trim();
+            if (rawVal !== "") nonEmpty++;
+            const v = parseFloat(rawVal);
+            if (!Number.isNaN(v)) nums.push(v);
+          }
         }
-        return;
-      }
-      AppState.activeTableId = table.id;
-      if (AppState.viewMode === "grid") AppState.viewMode = "tabs";
-      renderApp();
-    });
-
-    // Inline edit tab title
-    tabNameEl.addEventListener("input", () => {
-      const newTitle = tabNameEl.textContent.trim();
-      table.title = newTitle || `Table ${idx + 1}`;
-      
-      // Sync with card header title input if rendered
-      const cardTitleInput = document.querySelector(`#table-card-${table.id} .card-table-title`);
-      if (cardTitleInput) cardTitleInput.value = table.title;
-
-      saveData(true);
-    });
-
-    tabNameEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        tabNameEl.blur();
-      }
-    });
-
-    const closeBtn = tab.querySelector(".tab-close-x");
-    if (closeBtn) {
-      closeBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        removeTableById(table.id);
-      });
-    }
-
-    container.appendChild(tab);
-  });
-}
-
-function renderTables() {
-  const workspace = document.getElementById("mainWorkspace");
-  if (!workspace) return;
-
-  workspace.innerHTML = "";
-  workspace.className =
-    AppState.viewMode === "grid"
-      ? "main-workspace workspace-grid"
-      : "main-workspace";
-
-  const visibleTables =
-    AppState.viewMode === "grid"
-      ? AppState.tables
-      : AppState.tables.filter(t => t.id === AppState.activeTableId);
-
-  if (visibleTables.length === 0 && AppState.tables.length > 0) {
-    AppState.activeTableId = AppState.tables[0].id;
-    visibleTables.push(AppState.tables[0]);
-  }
-
-  visibleTables.forEach((table, index) => {
-    const card = buildTableCard(table, index + 1);
-    workspace.appendChild(card);
-  });
-
-  if (AppState.searchQuery) {
-    filterTableCells();
-  }
-}
-
-// ── Build Clean Data Table Card (Zero # column, Zero row numbers, Zero clumsy add buttons) ──
-function buildTableCard(table, displayIndex) {
-  const card = document.createElement("div");
-  card.className = "table-card";
-  card.id = `table-card-${table.id}`;
-
-  const lang = AppState.lang;
-  const i18n = I18N[lang];
-
-  card.innerHTML = `
-    <!-- Card Header -->
-    <div class="card-header">
-      <div class="card-title-group">
-        <span class="card-table-badge">#${displayIndex}</span>
-        <input 
-          type="text" 
-          class="card-table-title" 
-          value="${escapeHtml(table.title)}" 
-          placeholder="${i18n.tableDefaultTitle.replace("{n}", displayIndex)}" 
-          data-table-id="${table.id}"
-        />
-      </div>
-
-      <div class="card-actions-group">
-        <!-- Duplicate -->
-        <button class="tool-icon-btn" data-action="duplicate" data-table-id="${table.id}" title="${i18n.duplicate}">
-          <i class="fa-solid fa-copy"></i>
-        </button>
-
-        <!-- Export CSV -->
-        <button class="tool-icon-btn" data-action="export-csv" data-table-id="${table.id}" title="${i18n.exportCsv}">
-          <i class="fa-solid fa-file-csv"></i>
-        </button>
-
-        <!-- Print -->
-        <button class="tool-icon-btn" data-action="print" data-table-id="${table.id}" title="${i18n.print}">
-          <i class="fa-solid fa-print"></i>
-        </button>
-
-        <!-- Clear Table -->
-        <button class="tool-icon-btn btn-danger" data-action="clear" data-table-id="${table.id}" title="${i18n.clear}">
-          <i class="fa-solid fa-trash-can"></i>
-        </button>
-      </div>
-    </div>
-
-    <!-- Crisp Table Stage with Integrated Drag Extenders -->
-    <div class="table-stage-wrap">
-      <div class="table-grid-container" data-table-id="${table.id}">
-        <table class="interactive-table" data-table-id="${table.id}">
-          <thead>
-            <tr>
-              ${table.columns
-                .map((colName, colIdx) => {
-                  const colW = table.colWidths && table.colWidths[colIdx] ? table.colWidths[colIdx] : 180;
-                  return `
-                <th data-col-idx="${colIdx}" style="width: ${colW}px;">
-                  <div class="th-inner">
-                    <span class="th-text" contenteditable="true" spellcheck="false">${escapeHtml(colName)}</span>
-                  </div>
-                </th>`;
-                })
-                .join("")}
-            </tr>
-          </thead>
-          <tbody>
-            ${table.rows
-              .map((row, rowIdx) => {
-                return `
-              <tr data-row-idx="${rowIdx}">
-                ${row
-                  .map(
-                    (val, colIdx) => `
-                  <td contenteditable="true" spellcheck="false" data-row="${rowIdx}" data-col="${colIdx}">${escapeHtml(val)}</td>`
-                  )
-                  .join("")}
-              </tr>`;
-              })
-              .join("")}
-          </tbody>
-        </table>
-
-        <!-- Interactive Handles: Drag edge to multiply or shrink rows & columns -->
-        <div class="grid-edge-col-handle" title="${lang === "ar" ? "اسحب لزيادة أو إنقاص الأعمدة" : "Drag edge to add or remove columns"}"></div>
-        <div class="grid-edge-row-handle" title="${lang === "ar" ? "اسحب لزيادة أو إنقاص الصفوف" : "Drag edge to add or remove rows"}"></div>
-        <div class="grid-corner-handle" title="${lang === "ar" ? "اسحب الزاوية لتوسيع أو تقليص الشبكة" : "Drag corner to expand or shrink grid"}">
-          <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
-        </div>
-      </div>
-    </div>
-  `;
-
-  attachTableCardEvents(card, table);
-  return card;
-}
-
-// ── Attach Events inside Table Card ──
-function attachTableCardEvents(card, table) {
-  // Title Edit
-  const titleInput = card.querySelector(".card-table-title");
-  titleInput?.addEventListener("input", (e) => {
-    table.title = e.target.value;
-    updateTabLabel(table.id, table.title);
-    saveData(true);
-  });
-
-  // Action Buttons
-  card.querySelectorAll(".tool-icon-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const act = btn.getAttribute("data-action");
-      if (act === "duplicate") duplicateCurrentTable(table.id);
-      if (act === "clear") clearCurrentTable(table.id);
-      if (act === "export-csv") exportSingleCSV(table.id);
-      if (act === "print") window.print();
-    });
-  });
-
-  // Attach Cell Listeners & Keyboard Nav
-  attachCellListeners(card, table);
-
-  // Setup High-Performance Butter-Smooth Drag Grid Extender
-  setupGridExtender(card, table);
-}
-
-function attachCellListeners(card, table) {
-  // Column Header Title Edit
-  card.querySelectorAll(".th-text").forEach((thText) => {
-    if (thText.dataset.bound) return;
-    thText.dataset.bound = "true";
-
-    thText.addEventListener("blur", () => {
-      const th = thText.closest("th");
-      const colIdx = Number(th.getAttribute("data-col-idx"));
-      table.columns[colIdx] = thText.textContent.trim() || `Col ${colIdx + 1}`;
-      saveData(true);
-    });
-  });
-
-  // Cell Edit & Arrow/Tab/Enter Navigation
-  card.querySelectorAll("tbody td[contenteditable='true']").forEach((td) => {
-    if (td.dataset.bound) return;
-    td.dataset.bound = "true";
-
-    td.addEventListener("input", () => {
-      const r = Number(td.getAttribute("data-row"));
-      const c = Number(td.getAttribute("data-col"));
-      if (table.rows[r]) {
-        table.rows[r][c] = td.textContent;
-        saveData(true);
-      }
-    });
-
-    td.addEventListener("keydown", (e) => {
-      const r = Number(td.getAttribute("data-row"));
-      const c = Number(td.getAttribute("data-col"));
-
-      // Enter moves down (or adds new row smoothly if at the bottom)
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        if (r + 1 < table.rows.length) {
-          const nextCell = card.querySelector(`td[data-row="${r + 1}"][data-col="${c}"]`);
-          if (nextCell) nextCell.focus();
-        } else {
-          // Bottom of table: Add new row seamlessly
-          const emptyRow = new Array(table.columns.length).fill("");
-          table.rows.push(emptyRow);
-          saveData(true);
-          renderApp();
-          setTimeout(() => {
-            const newCell = document.querySelector(`td[data-row="${r + 1}"][data-col="${c}"]`);
-            if (newCell) newCell.focus();
-          }, 30);
-        }
-      }
-
-      // Tab on very last cell adds next row seamlessly
-      if (e.key === "Tab" && !e.shiftKey && r === table.rows.length - 1 && c === table.columns.length - 1) {
-        e.preventDefault();
-        const emptyRow = new Array(table.columns.length).fill("");
-        table.rows.push(emptyRow);
-        saveData(true);
-        renderApp();
-        setTimeout(() => {
-          const firstCellNextRow = document.querySelector(`td[data-row="${r + 1}"][data-col="0"]`);
-          if (firstCellNextRow) firstCellNextRow.focus();
-        }, 30);
-      }
-    });
-  });
-}
-
-function updateTabLabel(tableId, title) {
-  const tabs = document.querySelectorAll(".tab-item");
-  AppState.tables.forEach((t, i) => {
-    if (t.id === tableId && tabs[i]) {
-      const nameEl = tabs[i].querySelector(".tab-name");
-      if (nameEl) nameEl.textContent = title || `Table ${i + 1}`;
-    }
-  });
-}
-
-// ── 60fps Butter-Smooth Drag Grid Extender Engine ──
-function setupGridExtender(card, table) {
-  const colHandle = card.querySelector(".grid-edge-col-handle");
-  const rowHandle = card.querySelector(".grid-edge-row-handle");
-  const cornerHandle = card.querySelector(".grid-corner-handle");
-  const domTable = card.querySelector(".interactive-table");
-  const theadTr = domTable?.querySelector("thead tr");
-  const tbody = domTable?.querySelector("tbody");
-
-  const isRtl = document.documentElement.dir === "rtl";
-
-  function createLiveIndicator() {
-    let ind = document.getElementById("gridLiveIndicator");
-    if (!ind) {
-      ind = document.createElement("div");
-      ind.id = "gridLiveIndicator";
-      ind.className = "grid-live-indicator";
-      document.body.appendChild(ind);
-    }
-    ind.style.display = "flex";
-    return ind;
-  }
-
-  function removeLiveIndicator() {
-    const ind = document.getElementById("gridLiveIndicator");
-    if (ind) ind.style.display = "none";
-  }
-
-  // Smooth DOM Column Sync during drag (no DOM teardown)
-  function syncDomColumns(targetCols) {
-    if (!theadTr || !tbody) return;
-    let currentCols = theadTr.children.length;
-
-    while (currentCols < targetCols) {
-      const colIdx = currentCols;
-      const colNum = colIdx + 1;
-      const defaultName = I18N[AppState.lang].colDefault.replace("{n}", colNum);
-
-      // Append <th>
-      const th = document.createElement("th");
-      th.setAttribute("data-col-idx", colIdx);
-      th.style.width = "180px";
-      th.innerHTML = `
-        <div class="th-inner">
-          <span class="th-text" contenteditable="true" spellcheck="false">${defaultName}</span>
-        </div>`;
-      theadTr.appendChild(th);
-
-      // Append <td> in all rows
-      Array.from(tbody.children).forEach((tr, rIdx) => {
-        const td = document.createElement("td");
-        td.contentEditable = "true";
-        td.spellcheck = false;
-        td.setAttribute("data-row", rIdx);
-        td.setAttribute("data-col", colIdx);
-        tr.appendChild(td);
+        const f = fn.toUpperCase();
+        if (f === "COUNTA") return String(nonEmpty);
+        if (f === "COUNT") return String(nums.length);
+        if (!nums.length) return "0";
+        if (f === "SUM") return String(nums.reduce((x, y) => x + y, 0));
+        if (f === "AVERAGE" || f === "AVG") return String(nums.reduce((x, y) => x + y, 0) / nums.length);
+        if (f === "MIN") return String(Math.min(...nums));
+        if (f === "MAX") return String(Math.max(...nums));
+        return "0";
+      }).replace(/ROUND\(([^,]+),\s*(\d+)\)/gi, (_, inner, d) => {
+        const v = parseFloat(resolveVal(inner));
+        return Number.isNaN(v) ? "0" : Number(v.toFixed(Number(d))).toString();
       });
 
-      currentCols++;
-    }
-
-    while (currentCols > targetCols && currentCols > 1) {
-      theadTr.removeChild(theadTr.lastElementChild);
-      Array.from(tbody.children).forEach((tr) => {
-        if (tr.lastElementChild) tr.removeChild(tr.lastElementChild);
+      const resolvedRefs = resolvedFn.replace(/\b([A-Z]+\d+)\b/gi, m => {
+        const p = parseCellRef(m);
+        if (!p || p.r < 0 || p.c < 0 || p.r >= sheet.data.length || p.c >= (sheet.data[0]?.length || 0)) return "0";
+        const v = parseFloat(evalCell(sheet, p.r, p.c, nextVisited));
+        return Number.isNaN(v) ? "0" : String(v);
       });
-      currentCols--;
+
+      if (!/^[0-9+\-*/().\s]+$/.test(resolvedRefs)) return "#ERR";
+      const val = Function(`"use strict"; return (${resolvedRefs});`)();
+      if (typeof val === "number" && Number.isFinite(val)) {
+        return Number.isInteger(val) ? String(val) : String(Number(val.toFixed(4)));
+      }
+      return "#ERR";
+    } catch {
+      return "#ERR";
     }
   }
 
-  // Smooth DOM Row Sync during drag (no DOM teardown)
-  function syncDomRows(targetRows) {
-    if (!tbody || !theadTr) return;
-    let currentRows = tbody.children.length;
-    const currentCols = theadTr.children.length;
+  // View switching
+  function setViewMode(mode) {
+    currentMode = mode;
+    localStorage.setItem("tablehub_view_mode", currentMode);
+    document.getElementById("navAllTablesBtn")?.classList.toggle("active", mode === "all");
+    document.getElementById("navStarredBtn")?.classList.toggle("active", mode === "starred");
 
-    while (currentRows < targetRows) {
-      const rIdx = currentRows;
-      const tr = document.createElement("tr");
-      tr.setAttribute("data-row-idx", rIdx);
-
-      for (let cIdx = 0; cIdx < currentCols; cIdx++) {
-        const td = document.createElement("td");
-        td.contentEditable = "true";
-        td.spellcheck = false;
-        td.setAttribute("data-row", rIdx);
-        td.setAttribute("data-col", cIdx);
-        tr.appendChild(td);
-      }
-      tbody.appendChild(tr);
-      currentRows++;
-    }
-
-    while (currentRows > targetRows && currentRows > 1) {
-      tbody.removeChild(tbody.lastElementChild);
-      currentRows--;
-    }
-  }
-
-  // Commit DOM changes back to Table Data Model on drag completion
-  function commitGridChanges() {
-    if (!theadTr || !tbody) return;
-    const finalCols = [];
-    Array.from(theadTr.children).forEach((th, idx) => {
-      const span = th.querySelector(".th-text");
-      finalCols.push(span ? span.textContent.trim() : `Column ${idx + 1}`);
-    });
-
-    const finalRows = [];
-    Array.from(tbody.children).forEach((tr) => {
-      const rowData = [];
-      Array.from(tr.children).forEach((td) => {
-        rowData.push(td.textContent || "");
-      });
-      finalRows.push(rowData);
-    });
-
-    table.columns = finalCols;
-    table.rows = finalRows;
-    table.colWidths = finalCols.map(() => 180);
-
-    saveData(true);
-    attachCellListeners(card, table);
-    updateSummaryStrip();
-  }
-
-  // 1. Drag Side Edge to Add/Remove Columns
-  colHandle?.addEventListener("mousedown", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    const startX = e.pageX;
-    const initialCols = table.columns.length;
-    const indicator = createLiveIndicator();
-    colHandle.classList.add("dragging");
-    document.body.style.cursor = "col-resize";
-    document.body.style.userSelect = "none";
-
-    let lastTargetCols = initialCols;
-
-    function onMouseMove(me) {
-      const deltaX = isRtl ? (startX - me.pageX) : (me.pageX - startX);
-      const step = 85;
-      const targetCols = Math.max(1, Math.min(30, initialCols + Math.round(deltaX / step)));
-
-      indicator.style.left = `${me.pageX}px`;
-      indicator.style.top = `${me.pageY}px`;
-      indicator.innerHTML = `<i class="fa-solid fa-table-columns" style="color:var(--accent-red)"></i> ${targetCols} ${AppState.lang === "ar" ? "أعمدة" : "Cols"} &times; ${table.rows.length} ${AppState.lang === "ar" ? "صفوف" : "Rows"}`;
-
-      if (targetCols !== lastTargetCols) {
-        lastTargetCols = targetCols;
-        syncDomColumns(targetCols);
-      }
-    }
-
-    function onMouseUp() {
-      colHandle.classList.remove("dragging");
-      document.body.style.cursor = "";
-      document.body.style.userSelect = "";
-      removeLiveIndicator();
-      document.removeEventListener("mousemove", onMouseMove);
-      document.removeEventListener("mouseup", onMouseUp);
-      commitGridChanges();
-    }
-
-    document.addEventListener("mousemove", onMouseMove);
-    document.addEventListener("mouseup", onMouseUp);
-  });
-
-  // 2. Drag Bottom Edge to Add/Remove Rows
-  rowHandle?.addEventListener("mousedown", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    const startY = e.pageY;
-    const initialRows = table.rows.length;
-    const indicator = createLiveIndicator();
-    rowHandle.classList.add("dragging");
-    document.body.style.cursor = "row-resize";
-    document.body.style.userSelect = "none";
-
-    let lastTargetRows = initialRows;
-
-    function onMouseMove(me) {
-      const deltaY = me.pageY - startY;
-      const step = 34;
-      const targetRows = Math.max(1, Math.min(80, initialRows + Math.round(deltaY / step)));
-
-      indicator.style.left = `${me.pageX}px`;
-      indicator.style.top = `${me.pageY}px`;
-      indicator.innerHTML = `<i class="fa-solid fa-bars" style="color:var(--accent-red)"></i> ${theadTr ? theadTr.children.length : table.columns.length} ${AppState.lang === "ar" ? "أعمدة" : "Cols"} &times; ${targetRows} ${AppState.lang === "ar" ? "صفوف" : "Rows"}`;
-
-      if (targetRows !== lastTargetRows) {
-        lastTargetRows = targetRows;
-        syncDomRows(targetRows);
-      }
-    }
-
-    function onMouseUp() {
-      rowHandle.classList.remove("dragging");
-      document.body.style.cursor = "";
-      document.body.style.userSelect = "";
-      removeLiveIndicator();
-      document.removeEventListener("mousemove", onMouseMove);
-      document.removeEventListener("mouseup", onMouseUp);
-      commitGridChanges();
-    }
-
-    document.addEventListener("mousemove", onMouseMove);
-    document.addEventListener("mouseup", onMouseUp);
-  });
-
-  // 3. Drag Corner Handle to Add/Remove BOTH Rows & Columns simultaneously
-  cornerHandle?.addEventListener("mousedown", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    const startX = e.pageX;
-    const startY = e.pageY;
-    const initialCols = table.columns.length;
-    const initialRows = table.rows.length;
-    const indicator = createLiveIndicator();
-
-    cornerHandle.classList.add("dragging");
-    document.body.style.cursor = isRtl ? "nesw-resize" : "nwse-resize";
-    document.body.style.userSelect = "none";
-
-    let lastTargetCols = initialCols;
-    let lastTargetRows = initialRows;
-
-    function onMouseMove(me) {
-      const deltaX = isRtl ? (startX - me.pageX) : (me.pageX - startX);
-      const deltaY = me.pageY - startY;
-
-      const colStep = 85;
-      const rowStep = 34;
-
-      const targetCols = Math.max(1, Math.min(30, initialCols + Math.round(deltaX / colStep)));
-      const targetRows = Math.max(1, Math.min(80, initialRows + Math.round(deltaY / rowStep)));
-
-      indicator.style.left = `${me.pageX}px`;
-      indicator.style.top = `${me.pageY}px`;
-      indicator.innerHTML = `<i class="fa-solid fa-up-right-and-down-left-from-center" style="color:var(--accent-red)"></i> ${targetCols} ${AppState.lang === "ar" ? "أعمدة" : "Cols"} &times; ${targetRows} ${AppState.lang === "ar" ? "صفوف" : "Rows"}`;
-
-      if (targetCols !== lastTargetCols) {
-        lastTargetCols = targetCols;
-        syncDomColumns(targetCols);
-      }
-
-      if (targetRows !== lastTargetRows) {
-        lastTargetRows = targetRows;
-        syncDomRows(targetRows);
-      }
-    }
-
-    function onMouseUp() {
-      cornerHandle.classList.remove("dragging");
-      document.body.style.cursor = "";
-      document.body.style.userSelect = "";
-      removeLiveIndicator();
-      document.removeEventListener("mousemove", onMouseMove);
-      document.removeEventListener("mouseup", onMouseUp);
-      commitGridChanges();
-    }
-
-    document.addEventListener("mousemove", onMouseMove);
-    document.addEventListener("mouseup", onMouseUp);
-  });
-}
-
-// ── Summary Strip (Active copies & disable logic) ──
-function updateSummaryStrip() {
-  const count = AppState.tables.length;
-  const countEl = document.getElementById("activeTableCount");
-  const removeBtn = document.getElementById("removeTableBtn");
-
-  if (countEl) countEl.textContent = count;
-  if (removeBtn) {
-    removeBtn.disabled = count <= 1;
-  }
-}
-
-// ── Filter / Search Cells ──
-function filterTableCells() {
-  const query = AppState.searchQuery;
-  const cards = document.querySelectorAll(".table-card");
-
-  cards.forEach((card) => {
-    let hasMatch = false;
-    const cells = card.querySelectorAll("tbody td[contenteditable='true']");
-
-    cells.forEach((td) => {
-      const text = (td.textContent || "").toLowerCase();
-      if (!query) {
-        td.style.backgroundColor = "";
-        hasMatch = true;
-      } else if (text.includes(query)) {
-        td.style.backgroundColor = "rgba(239, 68, 68, 0.35)";
-        hasMatch = true;
-      } else {
-        td.style.backgroundColor = "";
-      }
-    });
-
-    if (query) {
-      card.style.opacity = hasMatch ? "1" : "0.35";
+    if (!sheets.length && mode === "editor") {
+      if (emptyWorkspaceView) emptyWorkspaceView.hidden = false;
+      allTablesView.hidden = true;
+      tableEditorView.hidden = true;
+    } else if (mode === "all" || mode === "starred") {
+      if (emptyWorkspaceView) emptyWorkspaceView.hidden = true;
+      allTablesView.hidden = false;
+      tableEditorView.hidden = true;
+      renderAllTablesOverview();
     } else {
-      card.style.opacity = "1";
+      if (emptyWorkspaceView) emptyWorkspaceView.hidden = true;
+      allTablesView.hidden = true;
+      tableEditorView.hidden = false;
+      renderGrid();
     }
-  });
-}
-
-// ── Custom Glassmorphism Confirmation Modal (Zero Native Alerts) ──
-let modalConfirmCallback = null;
-
-function openCustomModal(title, message, onConfirm) {
-  const modal = document.getElementById("customModal");
-  const titleEl = document.getElementById("modalTitle");
-  const msgEl = document.getElementById("modalMessage");
-  const confirmBtn = document.getElementById("modalConfirmBtn");
-  const cancelBtn = document.getElementById("modalCancelBtn");
-
-  if (!modal || !titleEl || !msgEl) {
-    if (onConfirm) onConfirm();
-    return;
+    renderSheetsNav();
   }
 
-  titleEl.textContent = title;
-  msgEl.textContent = message;
-  modalConfirmCallback = onConfirm;
+  function renderSheetsNav() {
+    const countAllEl = document.getElementById("countAll");
+    const countStarredEl = document.getElementById("countStarred");
+    if (countAllEl) countAllEl.textContent = String(sheets.length);
+    if (countStarredEl) countStarredEl.textContent = String(sheets.filter(s => s.starred).length);
 
-  if (confirmBtn) confirmBtn.textContent = I18N[AppState.lang].confirmBtn;
-  if (cancelBtn) cancelBtn.textContent = I18N[AppState.lang].cancelBtn;
+    if (sidebarSheetsList) {
+      sidebarSheetsList.innerHTML = sheets.map(s => {
+        const r = s.data?.length || 0;
+        const c = s.data?.[0]?.length || 0;
+        return `
+        <div class="sheet-nav-row ${currentMode === "editor" && s.id === activeSheetId ? "active" : ""}" data-sheet-id="${s.id}">
+          <span class="sheet-nav-title">
+            <img src="images/logo.svg?v=7" alt="" class="mini-grid-logo" />
+            <span>${escapeHtml(s.name)}</span>
+          </span>
+          <span class="sheet-dims-pill">${r}×${c}</span>
+          <button type="button" class="sheet-more-btn" data-more-sheet="${s.id}" title="${escapeHtml(t("tipOptions"))}" aria-label="${escapeHtml(t("tipOptions"))}">
+            <i class="fa-solid fa-ellipsis"></i>
+          </button>
+        </div>
+      `; }).join("");
+    }
+  }
 
-  modal.style.display = "flex";
+  function renderAllTablesOverview() {
+    const isStarred = currentMode === "starred";
+    const overviewTitle = document.getElementById("overviewTitle");
+    const overviewSub = document.getElementById("overviewSubtitle");
+    if (overviewTitle) overviewTitle.textContent = isStarred ? t("starred") : t("allGrids");
+    if (overviewSub) overviewSub.textContent = isStarred ? t("starredSubtitle") : t("overviewSubtitle");
+    const list = isStarred ? sheets.filter(s => s.starred) : sheets;
 
-  const closeHandler = () => {
-    modal.style.display = "none";
-    modalConfirmCallback = null;
-    confirmBtn?.removeEventListener("click", confirmHandler);
-    cancelBtn?.removeEventListener("click", closeHandler);
-  };
+    if (!list.length) {
+      tablesCardsGrid.innerHTML = `
+        <div class="empty-overview-box">
+          <div class="empty-icon-box">
+            <svg class="square-pen-icon" viewBox="0 0 24 24"><path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/><path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/></svg>
+          </div>
+          <h3>${escapeHtml(isStarred ? t("noStarredYet") : t("noTablesYet"))}</h3>
+          <p style="color:var(--text-muted);font-size:0.88rem;max-width:360px;margin:0;">${escapeHtml(t("createFirstDesc"))}</p>
+          <button type="button" class="primary-cta-btn" id="emptyCreateTableBtn">
+            <svg class="square-pen-icon" viewBox="0 0 24 24"><path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/><path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/></svg>
+            <span>${escapeHtml(t("newGrid"))}</span>
+          </button>
+        </div>`;
+      document.getElementById("emptyCreateTableBtn")?.addEventListener("click", openNewGridModal);
+      return;
+    }
 
-  const confirmHandler = () => {
-    modal.style.display = "none";
-    if (modalConfirmCallback) modalConfirmCallback();
-    modalConfirmCallback = null;
-    confirmBtn?.removeEventListener("click", confirmHandler);
-    cancelBtn?.removeEventListener("click", closeHandler);
-  };
+    tablesCardsGrid.innerHTML = list.map(s => {
+      const rCount = s.data.length;
+      const cCount = s.data[0]?.length || 1;
+      const previewRows = s.data.slice(0, 3).map((row, rIdx) =>
+        `<tr>${row.slice(0, 4).map((_, cIdx) => `<td>${escapeHtml(evalCell(s, rIdx, cIdx) || "—")}</td>`).join("")}</tr>`
+      ).join("");
+      return `
+        <div class="table-overview-card ${s.id === activeSheetId ? "is-active" : ""}" data-open-sheet="${s.id}">
+          <div class="toc-head">
+            <div class="toc-title-wrap">
+              <span class="toc-title">${escapeHtml(s.name)}</span>
+              <span class="toc-dims">${rCount} × ${cCount}</span>
+            </div>
+            <div class="toc-actions">
+              <button type="button" class="icon-btn" data-toggle-star="${s.id}" title="${escapeHtml(s.starred ? t("unstarGrid") : t("starGrid"))}">
+                <i class="${s.starred ? "fa-solid" : "fa-regular"} fa-star" style="${s.starred ? "color:#f59e0b" : ""}"></i>
+              </button>
+              <button type="button" class="icon-btn" data-more-sheet="${s.id}" title="${escapeHtml(t("tipOptions"))}">
+                <i class="fa-solid fa-ellipsis"></i>
+              </button>
+            </div>
+          </div>
+          <table class="toc-preview-table"><tbody>${previewRows}</tbody></table>
+        </div>`;
+    }).join("");
+  }
 
-  confirmBtn?.addEventListener("click", confirmHandler);
-  cancelBtn?.addEventListener("click", closeHandler);
-}
+  function updateFormulaBarAndToolbar() {
+    const s = getActiveSheet();
+    if (!s) return;
+    const { rMin, rMax, cMin, cMax } = getRange();
+    const ref = (rMin === rMax && cMin === cMax)
+      ? `${colLabel(cMin)}${rMin + 1}`
+      : `${colLabel(cMin)}${rMin + 1}:${colLabel(cMax)}${rMax + 1}`;
+    if (cellRefBadge) cellRefBadge.textContent = ref;
+    if (formulaInput && document.activeElement !== formulaInput) {
+      formulaInput.value = String(s.data?.[selected.r]?.[selected.c] ?? "");
+    }
+    const fmt = s.formats?.[`${selected.r},${selected.c}`] || {};
+    document.getElementById("boldBtn")?.classList.toggle("active", Boolean(fmt.bold));
+    document.getElementById("italicBtn")?.classList.toggle("active", Boolean(fmt.italic));
+    document.querySelectorAll("[data-align]").forEach(b => b.classList.toggle("active", fmt.align === b.dataset.align));
+  }
 
-// ── Floating Toast Stack ──
-function showToast(message, icon = "check") {
-  const container = document.getElementById("toastContainer");
-  if (!container) return;
+  function refreshSelectionClasses() {
+    const { rMin, rMax, cMin, cMax } = getRange();
+    const multi = rMin !== rMax || cMin !== cMax;
+    sheetTbody.querySelectorAll("td.sheet-cell").forEach(td => {
+      const r = Number(td.dataset.r), c = Number(td.dataset.c);
+      const inR = r >= rMin && r <= rMax && c >= cMin && c <= cMax;
+      td.classList.toggle("is-selected", !multi && r === selected.r && c === selected.c);
+      td.classList.toggle("in-range", multi && inR);
+      td.classList.toggle("range-top", multi && inR && r === rMin);
+      td.classList.toggle("range-bottom", multi && inR && r === rMax);
+      td.classList.toggle("range-left", multi && inR && c === cMin);
+      td.classList.toggle("range-right", multi && inR && c === cMax);
+    });
+    sheetThead.querySelectorAll("th.col-header-th").forEach(th => {
+      const c = Number(th.dataset.col);
+      th.classList.toggle("active-col", c >= cMin && c <= cMax);
+    });
+    sheetTbody.querySelectorAll("td.row-header-td").forEach(td => {
+      const r = Number(td.dataset.row);
+      td.classList.toggle("active-row", r >= rMin && r <= rMax);
+    });
+    updateFormulaBarAndToolbar();
+  }
 
-  const toast = document.createElement("div");
-  toast.className = "toast-pill";
-  toast.innerHTML = `<i class="fa-solid fa-${icon}" style="color:var(--accent-red)"></i> <span>${escapeHtml(message)}</span>`;
+  const WEEKDAY_TOKENS = [
+    ["sunday", "sun", "الأحد", "الاحد"],
+    ["monday", "mon", "الإثنين", "الاثنين"],
+    ["tuesday", "tue", "الثلاثاء"],
+    ["wednesday", "wed", "الأربعاء", "الاربعاء"],
+    ["thursday", "thu", "الخميس"],
+    ["friday", "fri", "الجمعة", "الجمعه"],
+    ["saturday", "sat", "السبت"]
+  ];
 
-  container.appendChild(toast);
+  function isTodayLabel(val) {
+    const clean = String(val || "").trim().toLowerCase();
+    if (!clean) return false;
+    const todayIdx = new Date().getDay(); // 0=Sun..6=Sat
+    return WEEKDAY_TOKENS[todayIdx].some(tok => clean === tok || clean.startsWith(tok + " "));
+  }
 
-  setTimeout(() => {
-    toast.style.opacity = "0";
-    toast.style.transform = "translateY(10px) scale(0.95)";
-    toast.style.transition = "all 0.25s ease";
-    setTimeout(() => toast.remove(), 250);
-  }, 2800);
-}
+  function renderGrid() {
+    const s = getActiveSheet();
+    if (!s) return;
+    const rows = s.data.length;
+    const cols = s.data[0]?.length || 1;
+    const { rMin, rMax, cMin, cMax } = getRange();
+    const multi = rMin !== rMax || cMin !== cMax;
+    if (sheetTitleInput && document.activeElement !== sheetTitleInput) sheetTitleInput.value = s.name;
+    if (sheetDimsBadge) sheetDimsBadge.textContent = `${rows} × ${cols}`;
 
-// ── CSV Export with UTF-8 BOM (Perfect for Excel) ──
-function exportSingleCSV(tableId) {
-  const table = AppState.tables.find(t => t.id === tableId);
-  if (!table) return;
+    const cornerLabel = s.cornerLabel || "";
+    const isNarrow = window.innerWidth <= 900;
+    const maxFitCols = isNarrow ? 6 : 10;
+    const fitToViewport = cols <= maxFitCols;
+    const hasLongRowHdr = (s.rowHeaders || []).some(h => String(h).length > 3) || cornerLabel.length > 3;
+    const cornerPx = hasLongRowHdr ? (isNarrow ? 84 : 122) : (isNarrow ? 44 : 58);
+    const sheetTableEl = document.querySelector(".sheet-table");
+    sheetTableEl?.classList.toggle("sheet-table-scroll", !fitToViewport);
 
-  const header = table.columns.map(escapeCsvCell).join(",");
-  const rows = table.rows.map(r => r.map(escapeCsvCell).join(","));
-  const csvContent = "\uFEFF" + [header, ...rows].join("\r\n");
+    const totalColW = Array.from({ length: cols }, (_, c) => s.colWidths?.[c] || 165).reduce((a, b) => a + b, 0) || cols * 165;
+    let thHtml = `<tr><th class="sheet-corner-th" id="sheetCornerTh" style="width:${cornerPx}px;" title="${escapeHtml(t("tipDblRenameCorner"))}">${escapeHtml(cornerLabel)}</th>`;
+    for (let c = 0; c < cols; c++) {
+      const w = s.colWidths?.[c] || 165;
+      const hdr = s.colHeaders?.[c] ?? colLabel(c);
+      const isColActive = c >= cMin && c <= cMax ? "active-col" : "";
+      const isSorted = sortState.col === c;
+      const sortIcon = isSorted ? (sortState.asc ? "fa-arrow-up-short-wide" : "fa-arrow-down-wide-short") : "fa-arrow-down-wide-short";
+      const minW = isNarrow ? 78 : 110;
+      const colStyle = fitToViewport
+        ? `width:${((w / totalColW) * 100).toFixed(2)}%;`
+        : `width:${Math.max(minW, w)}px;min-width:${minW}px;`;
+      thHtml += `<th class="col-header-th ${isColActive}" data-col="${c}" style="${colStyle}" title="${escapeHtml(t("tipDblRenameCol"))}">
+        <div class="col-header-inner">
+          <span class="col-header-label">${escapeHtml(hdr)}</span>
+          <button type="button" class="col-sort-btn ${isSorted ? "is-sorted" : ""}" data-sort-col="${c}" title="${escapeHtml(t("tipSortCol"))}">
+            <i class="fa-solid ${sortIcon}"></i>
+          </button>
+        </div>
+        <span class="col-resize-handle" data-resize-col="${c}"></span>
+      </th>`;
+    }
+    thHtml += "</tr>";
+    sheetThead.innerHTML = thHtml;
 
-  downloadFile(`${slugify(table.title || "table")}.csv`, csvContent, "text/csv;charset=utf-8;");
-  showToast(I18N[AppState.lang].toastCsv.replace("{name}", table.title || "Table"), "file-csv");
-}
+    let tbHtml = "";
+    for (let r = 0; r < rows; r++) {
+      const isRowActive = r >= rMin && r <= rMax ? "active-row" : "";
+      const rHdr = s.rowHeaders?.[r] ?? String(r + 1);
+      const rowIsToday = isTodayLabel(rHdr) || isTodayLabel(s.data?.[r]?.[0]);
+      tbHtml += `<tr class="${rowIsToday ? "is-today-row" : ""}"><td class="row-header-td ${isRowActive}" data-row="${r}" title="${escapeHtml(t("tipDblRenameRow"))}">${escapeHtml(rHdr)}</td>`;
+      for (let c = 0; c < cols; c++) {
+        const displayVal = evalCell(s, r, c);
+        const inR = r >= rMin && r <= rMax && c >= cMin && c <= cMax;
+        const isSel = !multi && r === selected.r && c === selected.c;
+        const rangeCls = multi && inR
+          ? `in-range ${r === rMin ? "range-top" : ""} ${r === rMax ? "range-bottom" : ""} ${c === cMin ? "range-left" : ""} ${c === cMax ? "range-right" : ""}`
+          : "";
+        const fmt = s.formats?.[`${r},${c}`] || {};
+        const styleParts = [];
+        if (fmt.bold) styleParts.push("font-weight:700");
+        if (fmt.italic) styleParts.push("font-style:italic");
+        if (fmt.align) styleParts.push(`justify-content:${fmt.align === "center" ? "center" : (fmt.align === "right" ? "flex-end" : "flex-start")};text-align:${fmt.align}`);
+        if (fmt.color) styleParts.push(`color:${fmt.color}`);
+        const tdStyle = fmt.bg ? `style="background:${fmt.bg};"` : "";
 
-function exportAllJSON() {
-  const jsonContent = JSON.stringify(AppState.tables, null, 2);
-  downloadFile("table-hub-backup.json", jsonContent, "application/json");
-  showToast(I18N[AppState.lang].toastJson, "download");
-}
+        tbHtml += `<td class="sheet-cell ${isSel ? "is-selected" : ""} ${rangeCls}" data-r="${r}" data-c="${c}" ${tdStyle}>
+          <div class="cell-display" style="${styleParts.join(";")}">${escapeHtml(displayVal)}</div>
+        </td>`;
+      }
+      tbHtml += "</tr>";
+    }
+    sheetTbody.innerHTML = tbHtml;
+    updateFormulaBarAndToolbar();
+  }
 
-function escapeCsvCell(val) {
-  const s = String(val ?? "").replace(/"/g, '""');
-  return `"${s}"`;
-}
+  function startEditCell(r, c, initialChar = null) {
+    const td = sheetTbody.querySelector(`td[data-r="${r}"][data-c="${c}"]`);
+    if (!td) return;
+    const s = getActiveSheet();
+    editingCell = { r, c };
+    const currentRaw = String(s.data[r][c] ?? "");
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "cell-editor-input";
+    input.value = initialChar !== null ? initialChar : currentRaw;
+    td.innerHTML = "";
+    td.appendChild(input);
+    input.focus();
+    if (initialChar === null) input.select();
 
-function downloadFile(filename, content, mime) {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
+    const commit = (moveDir = null) => {
+      if (!editingCell) return;
+      const newVal = input.value;
+      editingCell = null;
+      if (newVal !== currentRaw) {
+        pushUndo();
+        s.data[r][c] = newVal;
+        saveState();
+      }
+      if (moveDir === "down" && r + 1 < s.data.length) setSingleSelection(r + 1, c);
+      else if (moveDir === "right" && c + 1 < s.data[0].length) setSingleSelection(r, c + 1);
+      renderGrid();
+    };
 
-// ── Utilities ──
-function escapeHtml(str) {
-  if (str === null || str === undefined) return "";
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
+    input.addEventListener("blur", () => commit());
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); commit("down"); }
+      else if (e.key === "Tab") { e.preventDefault(); commit("right"); }
+      else if (e.key === "Escape") { editingCell = null; renderGrid(); }
+    });
+  }
 
-function slugify(text) {
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, "-")
-    .replace(/[^\w\u0600-\u06FF\-]+/g, "")
-    .replace(/\-\-+/g, "-");
-}
+  function startEditCorner() {
+    const th = document.getElementById("sheetCornerTh");
+    const s = getActiveSheet();
+    if (!th || !s) return;
+    const current = s.cornerLabel || "";
+    editingCell = { corner: true };
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "col-header-input";
+    input.value = current;
+    th.innerHTML = "";
+    th.appendChild(input);
+    input.focus();
+    input.select();
+
+    const commit = () => {
+      if (!editingCell) return;
+      const nextVal = input.value.trim();
+      editingCell = null;
+      if (nextVal !== current) {
+        pushUndo();
+        s.cornerLabel = nextVal;
+        saveState();
+      }
+      renderGrid();
+    };
+    input.addEventListener("blur", commit);
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); commit(); }
+      else if (e.key === "Escape") { editingCell = null; renderGrid(); }
+    });
+  }
+
+  function startEditColHeader(c) {
+    const th = sheetThead.querySelector(`th[data-col="${c}"]`);
+    if (!th) return;
+    const s = getActiveSheet();
+    const current = s.colHeaders?.[c] ?? colLabel(c);
+    editingCell = { headerCol: c };
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "col-header-input";
+    input.value = current;
+    th.innerHTML = "";
+    th.appendChild(input);
+    input.focus();
+    input.select();
+
+    const commit = () => {
+      if (!editingCell) return;
+      const nextVal = input.value.trim() || colLabel(c);
+      editingCell = null;
+      if (nextVal !== current) {
+        pushUndo();
+        if (!Array.isArray(s.colHeaders)) s.colHeaders = Array.from({ length: s.data[0].length }, (_, i) => colLabel(i));
+        s.colHeaders[c] = nextVal;
+        saveState();
+      }
+      renderGrid();
+    };
+    input.addEventListener("blur", commit);
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); commit(); }
+      else if (e.key === "Escape") { editingCell = null; renderGrid(); }
+    });
+  }
+
+  function startEditRowHeader(r) {
+    const td = sheetTbody.querySelector(`td.row-header-td[data-row="${r}"]`);
+    if (!td) return;
+    const s = getActiveSheet();
+    const current = s.rowHeaders?.[r] ?? String(r + 1);
+    editingCell = { headerRow: r };
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "row-header-input";
+    input.value = current;
+    td.innerHTML = "";
+    td.appendChild(input);
+    input.focus();
+    input.select();
+
+    const commit = () => {
+      if (!editingCell) return;
+      const nextVal = input.value.trim() || String(r + 1);
+      editingCell = null;
+      if (nextVal !== current) {
+        pushUndo();
+        if (!Array.isArray(s.rowHeaders)) s.rowHeaders = Array.from({ length: s.data.length }, (_, i) => String(i + 1));
+        s.rowHeaders[r] = nextVal;
+        saveState();
+      }
+      renderGrid();
+    };
+    input.addEventListener("blur", commit);
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); commit(); }
+      else if (e.key === "Escape") { editingCell = null; renderGrid(); }
+    });
+  }
+
+  // Cell & Header Events (including multi-cell drag selection!)
+  sheetTbody.addEventListener("mousedown", e => {
+    if (e.button !== 0 || editingCell) return;
+    const td = e.target.closest("td.sheet-cell");
+    if (!td) return;
+    const r = Number(td.dataset.r), c = Number(td.dataset.c);
+    if (e.shiftKey) {
+      selFocus = { r, c };
+    } else {
+      setSingleSelection(r, c);
+      isSelectingRange = true;
+    }
+    refreshSelectionClasses();
+  });
+  sheetTbody.addEventListener("mousemove", e => {
+    if (!isSelectingRange) return;
+    const td = e.target.closest("td.sheet-cell");
+    if (!td) return;
+    const r = Number(td.dataset.r), c = Number(td.dataset.c);
+    if (selFocus.r !== r || selFocus.c !== c) {
+      selFocus = { r, c };
+      refreshSelectionClasses();
+    }
+  });
+  window.addEventListener("mouseup", () => { isSelectingRange = false; });
+
+  sheetTbody.addEventListener("dblclick", e => {
+    const rHdr = e.target.closest("td.row-header-td");
+    if (rHdr) { startEditRowHeader(Number(rHdr.dataset.row)); return; }
+    const td = e.target.closest("td.sheet-cell");
+    if (td) startEditCell(Number(td.dataset.r), Number(td.dataset.c));
+  });
+  const cellMenuMain = document.getElementById("cellMenuMain");
+  const cellMenuInsert = document.getElementById("cellMenuInsert");
+  const cellMenuDelete = document.getElementById("cellMenuDelete");
+  function setCellMenuView(view) {
+    if (!cellContextMenu) return;
+    cellContextMenu.dataset.view = view;
+    if (cellMenuMain) cellMenuMain.hidden = view !== "main";
+    if (cellMenuInsert) cellMenuInsert.hidden = view !== "insert";
+    if (cellMenuDelete) cellMenuDelete.hidden = view !== "delete";
+  }
+
+  sheetTbody.addEventListener("contextmenu", e => {
+    const td = e.target.closest("td.sheet-cell");
+    if (!td) return;
+    e.preventDefault();
+    const r = Number(td.dataset.r), c = Number(td.dataset.c);
+    const { rMin, rMax, cMin, cMax } = getRange();
+    if (r < rMin || r > rMax || c < cMin || c > cMax) setSingleSelection(r, c);
+    cellContextCoords = { r, c };
+    refreshSelectionClasses();
+    setCellMenuView("main");
+    cellContextMenu.hidden = false;
+    const x = Math.min(e.clientX, window.innerWidth - 225);
+    const y = Math.min(e.clientY, window.innerHeight - 210);
+    cellContextMenu.style.left = `${x}px`;
+    cellContextMenu.style.top = `${y}px`;
+  });
+
+  // Smart Confirm Modal for deleting non-empty rows/cols (empty deletes immediately + Undo toast!)
+  const confirmDeleteModal = document.getElementById("confirmDeleteModal");
+  let pendingDeleteAction = null;
+  function requestConfirmIfNonEmpty(hasData, onProceed) {
+    if (!hasData) { onProceed(); return; }
+    pendingDeleteAction = onProceed;
+    confirmDeleteModal.hidden = false;
+  }
+  document.getElementById("confirmDeleteProceedBtn")?.addEventListener("click", () => {
+    confirmDeleteModal.hidden = true;
+    if (pendingDeleteAction) { const fn = pendingDeleteAction; pendingDeleteAction = null; fn(); }
+  });
+  [document.getElementById("confirmDeleteCancelBtn"), document.getElementById("confirmDeleteCloseBtn")]
+    .forEach(b => b?.addEventListener("click", () => { confirmDeleteModal.hidden = true; pendingDeleteAction = null; }));
+  confirmDeleteModal?.addEventListener("click", e => {
+    if (e.target === confirmDeleteModal) { confirmDeleteModal.hidden = true; pendingDeleteAction = null; }
+  });
+
+  cellContextMenu?.addEventListener("click", async e => {
+    if (e.target.closest("#ctxOpenInsertBtn")) { e.stopPropagation(); setCellMenuView("insert"); return; }
+    if (e.target.closest("#ctxOpenDeleteBtn")) { e.stopPropagation(); setCellMenuView("delete"); return; }
+    const backBtn = e.target.closest("[data-ctx-back]");
+    if (backBtn) { e.stopPropagation(); setCellMenuView(backBtn.dataset.ctxBack); return; }
+
+    const btn = e.target.closest("[data-cell-act]");
+    if (!btn || !cellContextCoords) return;
+    const act = btn.dataset.cellAct;
+    const s = getActiveSheet();
+    const { r, c } = cellContextCoords;
+    cellContextMenu.hidden = true;
+    setCellMenuView("main");
+
+    if (act === "copyCell") {
+      try {
+        const { rMin, rMax, cMin, cMax } = getRange();
+        const lines = [];
+        for (let rr = rMin; rr <= rMax; rr++) {
+          const colsArr = [];
+          for (let cc = cMin; cc <= cMax; cc++) colsArr.push(evalCell(s, rr, cc));
+          lines.push(colsArr.join("\t"));
+        }
+        await navigator.clipboard.writeText(lines.join("\n"));
+        showToast(t("copied"));
+      } catch {}
+      return;
+    }
+
+    if (act === "deleteRow" && s.data.length > 1) {
+      const hasData = s.data[r]?.some(v => String(v || "").trim() !== "");
+      requestConfirmIfNonEmpty(hasData, () => {
+        pushUndo();
+        s.data.splice(r, 1);
+        s.rowHeaders.splice(r, 1);
+        if (selected.r >= s.data.length) setSingleSelection(s.data.length - 1, selected.c);
+        saveState();
+        renderGrid();
+        showToast(t("rowRemoved"), true);
+      });
+      return;
+    }
+    if (act === "deleteCol" && s.data[0].length > 1) {
+      const hasData = s.data.some(row => String(row[c] || "").trim() !== "");
+      requestConfirmIfNonEmpty(hasData, () => {
+        pushUndo();
+        s.data.forEach(row => row.splice(c, 1));
+        s.colWidths.splice(c, 1);
+        s.colHeaders.splice(c, 1);
+        if (selected.c >= s.data[0].length) setSingleSelection(selected.r, s.data[0].length - 1);
+        saveState();
+        renderGrid();
+        showToast(t("colRemoved"), true);
+      });
+      return;
+    }
+
+    pushUndo();
+    if (act === "clearCell") {
+      forEachSelectedCell((rr, cc) => { s.data[rr][cc] = ""; });
+    } else if (act === "clearFormat") {
+      forEachSelectedCell((rr, cc) => { delete s.formats?.[`${rr},${cc}`]; });
+    } else if (act === "insertRowAbove") {
+      s.data.splice(r, 0, new Array(s.data[0].length).fill(""));
+      s.rowHeaders.splice(r, 0, String(s.data.length));
+    } else if (act === "insertRowBelow") {
+      s.data.splice(r + 1, 0, new Array(s.data[0].length).fill(""));
+      s.rowHeaders.splice(r + 1, 0, String(s.data.length));
+    } else if (act === "insertColLeft") {
+      s.data.forEach(row => row.splice(c, 0, ""));
+      s.colWidths.splice(c, 0, 165);
+      s.colHeaders.splice(c, 0, colLabel(s.data[0].length - 1));
+    } else if (act === "insertColRight") {
+      s.data.forEach(row => row.splice(c + 1, 0, ""));
+      s.colWidths.splice(c + 1, 0, 165);
+      s.colHeaders.splice(c + 1, 0, colLabel(s.data[0].length - 1));
+    }
+    saveState();
+    renderGrid();
+  });
+
+  let resizing = null;
+  sheetThead.addEventListener("dblclick", e => {
+    if (e.target.closest("[data-resize-col]") || e.target.closest("[data-sort-col]")) return;
+    if (e.target.closest("#sheetCornerTh")) { startEditCorner(); return; }
+    const th = e.target.closest("th.col-header-th");
+    if (th) startEditColHeader(Number(th.dataset.col));
+  });
+  sheetThead.addEventListener("mousedown", e => {
+    const handle = e.target.closest("[data-resize-col]");
+    if (handle) {
+      e.stopPropagation();
+      const col = Number(handle.dataset.resizeCol);
+      const s = getActiveSheet();
+      const thEl = sheetThead.querySelector(`th[data-col="${col}"]`);
+      const renderedW = thEl ? thEl.getBoundingClientRect().width : (s.colWidths[col] || 165);
+      resizing = { col, startX: e.clientX, startW: renderedW, preSnap: snapshotSheet(s) };
+      if (!document.querySelector(".sheet-table")?.classList.contains("sheet-table-scroll")) {
+        sheetThead.querySelectorAll("th.col-header-th").forEach(el => {
+          s.colWidths[Number(el.dataset.col)] = Math.round(el.getBoundingClientRect().width);
+        });
+      }
+      return;
+    }
+    const sortBtn = e.target.closest("[data-sort-col]");
+    if (sortBtn) {
+      e.stopPropagation();
+      const col = Number(sortBtn.dataset.sortCol);
+      const s = getActiveSheet();
+      if (s.data.length <= 1) return;
+      pushUndo();
+      sortState.asc = sortState.col === col ? !sortState.asc : true;
+      sortState.col = col;
+      s.data.sort((a, b) => {
+        const va = String(a[col] ?? ""), vb = String(b[col] ?? "");
+        if (!va && !vb) return 0;
+        if (!va) return 1;
+        if (!vb) return -1;
+        const na = parseFloat(va), nb = parseFloat(vb);
+        if (!Number.isNaN(na) && !Number.isNaN(nb)) return sortState.asc ? na - nb : nb - na;
+        return sortState.asc ? va.localeCompare(vb) : vb.localeCompare(va);
+      });
+      saveState();
+      renderGrid();
+    }
+  });
+  window.addEventListener("mousemove", e => {
+    if (!resizing) return;
+    const s = getActiveSheet();
+    const diff = (document.documentElement.dir === "rtl" ? -1 : 1) * (e.clientX - resizing.startX);
+    s.colWidths[resizing.col] = Math.max(70, Math.min(540, Math.round(resizing.startW + diff)));
+    const tableEl = document.querySelector(".sheet-table");
+    if (tableEl && !tableEl.classList.contains("sheet-table-scroll")) {
+      const total = s.colWidths.reduce((a, b) => a + (b || 165), 0) || 1;
+      sheetThead.querySelectorAll("th.col-header-th").forEach(el => {
+        const w = s.colWidths[Number(el.dataset.col)] || 165;
+        el.style.width = `${((w / total) * 100).toFixed(2)}%`;
+      });
+    } else {
+      const th = sheetThead.querySelector(`th[data-col="${resizing.col}"]`);
+      if (th) {
+        th.style.width = `${s.colWidths[resizing.col]}px`;
+        th.style.minWidth = `${s.colWidths[resizing.col]}px`;
+      }
+    }
+  });
+  window.addEventListener("mouseup", () => {
+    if (resizing) {
+      const s = getActiveSheet();
+      if ((s.colWidths[resizing.col] || 165) !== resizing.startW) pushUndo(resizing.preSnap);
+      resizing = null;
+      saveState();
+    }
+  });
+
+  // Keyboard navigation + shortcuts
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      openSearchModal();
+      return;
+    }
+    if (e.key === "Escape") {
+      if (!searchModal.hidden) closeSearchModal();
+      if (!sheetContextMenu.hidden) sheetContextMenu.hidden = true;
+      if (!cellContextMenu.hidden) { cellContextMenu.hidden = true; setCellMenuView("main"); }
+      if (fxPopover && !fxPopover.hidden) { fxPopover.hidden = true; fxToggleBtn?.classList.remove("active"); }
+      if (confirmDeleteModal && !confirmDeleteModal.hidden) { confirmDeleteModal.hidden = true; pendingDeleteAction = null; }
+      if (!railPopover.hidden) railPopover.hidden = true;
+      return;
+    }
+    if (editingCell || currentMode !== "editor") return;
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (!document.getElementById("settingsModal").hidden || !document.getElementById("authModal").hidden || !searchModal.hidden || !confirmDeleteModal.hidden) return;
+
+    const s = getActiveSheet();
+    const maxR = s.data.length - 1;
+    const maxC = (s.data[0]?.length || 1) - 1;
+
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+      e.preventDefault();
+      document.getElementById(e.shiftKey ? "redoBtn" : "undoBtn").click();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); document.getElementById("redoBtn").click(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") { e.preventDefault(); document.getElementById("boldBtn").click(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "i") { e.preventDefault(); document.getElementById("italicBtn").click(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c") {
+      e.preventDefault();
+      const { rMin, rMax, cMin, cMax } = getRange();
+      const lines = [];
+      for (let rr = rMin; rr <= rMax; rr++) {
+        const colsArr = [];
+        for (let cc = cMin; cc <= cMax; cc++) colsArr.push(evalCell(s, rr, cc));
+        lines.push(colsArr.join("\t"));
+      }
+      navigator.clipboard?.writeText(lines.join("\n")).then(() => showToast(t("copied"))).catch(() => {});
+      return;
+    }
+
+    const moveSel = (nr, nc) => {
+      if (e.shiftKey) { selFocus = { r: nr, c: nc }; }
+      else { setSingleSelection(nr, nc); }
+      refreshSelectionClasses();
+    };
+    const cur = e.shiftKey ? selFocus : selected;
+
+    if (e.key === "ArrowDown") { e.preventDefault(); moveSel(Math.min(maxR, cur.r + 1), cur.c); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); moveSel(Math.max(0, cur.r - 1), cur.c); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); moveSel(cur.r, Math.min(maxC, cur.c + 1)); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); moveSel(cur.r, Math.max(0, cur.c - 1)); }
+    else if (e.key === "Enter") { e.preventDefault(); startEditCell(selected.r, selected.c); }
+    else if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      pushUndo();
+      forEachSelectedCell((rr, cc) => { s.data[rr][cc] = ""; });
+      saveState();
+      renderGrid();
+    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      startEditCell(selected.r, selected.c, e.key);
+    }
+  });
+
+  document.addEventListener("paste", e => {
+    if (editingCell || currentMode !== "editor") return;
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    const text = e.clipboardData?.getData("text/plain");
+    if (!text) return;
+    e.preventDefault();
+    const s = getActiveSheet();
+    const rows = text.replace(/\r/g, "").split("\n").map(line => line.split("\t"));
+    pushUndo();
+    const { rMin, cMin } = getRange();
+    rows.forEach((colsArr, dr) => {
+      const rr = rMin + dr;
+      if (rr < s.data.length) {
+        colsArr.forEach((val, dc) => {
+          const cc = cMin + dc;
+          if (cc < s.data[0].length) s.data[rr][cc] = val;
+        });
+      }
+    });
+    saveState();
+    renderGrid();
+  });
+
+  // Compact fx Popover
+  const fxToggleBtn = document.getElementById("fxToggleBtn");
+  const fxPopover = document.getElementById("fxPopover");
+  function openFxPopover() {
+    if (!fxPopover || !fxToggleBtn) return;
+    fxPopover.hidden = false;
+    fxToggleBtn.classList.add("active");
+    const rect = fxToggleBtn.getBoundingClientRect();
+    const top = Math.min(rect.bottom + 8, window.innerHeight - fxPopover.offsetHeight - 16);
+    const left = Math.max(12, Math.min(rect.left, window.innerWidth - fxPopover.offsetWidth - 12));
+    fxPopover.style.top = `${top}px`;
+    fxPopover.style.left = `${left}px`;
+    setTimeout(() => formulaInput?.focus(), 20);
+  }
+  fxToggleBtn?.addEventListener("click", e => {
+    e.stopPropagation();
+    if (fxPopover.hidden) openFxPopover();
+    else { fxPopover.hidden = true; fxToggleBtn.classList.remove("active"); }
+  });
+  function applyFxInput() {
+    const s = getActiveSheet();
+    pushUndo();
+    s.data[selected.r][selected.c] = formulaInput.value;
+    saveState();
+    fxPopover.hidden = true;
+    fxToggleBtn?.classList.remove("active");
+    renderGrid();
+  }
+  formulaInput?.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); applyFxInput(); }
+    else if (e.key === "Escape") { fxPopover.hidden = true; fxToggleBtn?.classList.remove("active"); }
+  });
+  document.getElementById("fxApplyBtn")?.addEventListener("click", applyFxInput);
+  fxPopover?.querySelectorAll(".fx-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      formulaInput.value = chip.dataset.fx || "";
+      formulaInput.focus();
+      const idx = formulaInput.value.indexOf("()");
+      if (idx >= 0) formulaInput.setSelectionRange(idx + 1, idx + 1);
+    });
+  });
+
+  // Formatting buttons (apply across entire selected range!)
+  function applyRangeFormat(mutator, recordUndo = true) {
+    const s = getActiveSheet();
+    if (recordUndo) pushUndo();
+    if (!s.formats) s.formats = {};
+    forEachSelectedCell((r, c) => {
+      const key = `${r},${c}`;
+      const fmt = { ...(s.formats[key] || {}) };
+      mutator(fmt, r, c);
+      s.formats[key] = fmt;
+    });
+    saveState();
+    renderGrid();
+  }
+
+  document.getElementById("boldBtn")?.addEventListener("click", () => {
+    const s = getActiveSheet();
+    const targetBold = !(s.formats?.[`${selected.r},${selected.c}`]?.bold);
+    applyRangeFormat(f => { f.bold = targetBold; });
+  });
+  document.getElementById("italicBtn")?.addEventListener("click", () => {
+    const s = getActiveSheet();
+    const targetItalic = !(s.formats?.[`${selected.r},${selected.c}`]?.italic);
+    applyRangeFormat(f => { f.italic = targetItalic; });
+  });
+  document.querySelectorAll("[data-align]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const s = getActiveSheet();
+      const nextAlign = s.formats?.[`${selected.r},${selected.c}`]?.align === btn.dataset.align ? "" : btn.dataset.align;
+      applyRangeFormat(f => { f.align = nextAlign; });
+    });
+  });
+
+  // Fix Ctrl+Z on color pickers: push ONE snapshot per color pick session, NOT on every wheel drag pixel!
+  function bindColorPicker(inputId, prop) {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    let preSnap = null;
+    const capture = () => { if (!preSnap) preSnap = snapshotSheet(getActiveSheet()); };
+    el.addEventListener("pointerdown", capture);
+    el.addEventListener("focus", capture);
+    el.addEventListener("input", e => {
+      capture();
+      applyRangeFormat(f => { f[prop] = e.target.value; }, false);
+    });
+    const commitUndo = () => {
+      if (preSnap) {
+        pushUndo(preSnap);
+        preSnap = null;
+      }
+    };
+    el.addEventListener("change", commitUndo);
+    el.addEventListener("blur", commitUndo);
+  }
+  bindColorPicker("cellTextColorInput", "color");
+  bindColorPicker("cellBgColorInput", "bg");
+
+  document.getElementById("clearCellFormatBtn")?.addEventListener("click", () => {
+    const s = getActiveSheet();
+    pushUndo();
+    forEachSelectedCell((r, c) => { delete s.formats?.[`${r},${c}`]; });
+    saveState();
+    renderGrid();
+  });
+
+  // Undo / Redo
+  document.getElementById("undoBtn")?.addEventListener("click", () => {
+    const s = getActiveSheet();
+    if (!undoStack.length || !s) return;
+    redoStack.push(snapshotSheet(s));
+    const prev = JSON.parse(undoStack.pop());
+    Object.assign(s, prev);
+    if (prev.selected) selected = prev.selected;
+    selAnchor = prev.selAnchor || { ...selected };
+    selFocus = prev.selFocus || { ...selected };
+    saveState();
+    renderSheetsNav();
+    renderGrid();
+  });
+  document.getElementById("redoBtn")?.addEventListener("click", () => {
+    const s = getActiveSheet();
+    if (!redoStack.length || !s) return;
+    undoStack.push(snapshotSheet(s));
+    const next = JSON.parse(redoStack.pop());
+    Object.assign(s, next);
+    if (next.selected) selected = next.selected;
+    selAnchor = next.selAnchor || { ...selected };
+    selFocus = next.selFocus || { ...selected };
+    saveState();
+    renderSheetsNav();
+    renderGrid();
+  });
+
+  // Add/Remove Rows & Cols
+  document.getElementById("addRowBtn")?.addEventListener("click", () => {
+    const s = getActiveSheet();
+    if (!s) return;
+    pushUndo();
+    s.data.push(new Array(s.data[0].length).fill(""));
+    s.rowHeaders.push(String(s.data.length));
+    saveState();
+    renderGrid();
+  });
+  document.getElementById("delRowBtn")?.addEventListener("click", () => {
+    const s = getActiveSheet();
+    if (s.data.length <= 1) return;
+    const removedRow = s.data.length - 1;
+    const hadData = s.data[removedRow]?.some(v => String(v || "").trim() !== "");
+    requestConfirmIfNonEmpty(hadData, () => {
+      pushUndo();
+      s.data.pop();
+      s.rowHeaders.pop();
+      Object.keys(s.formats || {}).forEach(k => { if (Number(k.split(",")[0]) >= removedRow) delete s.formats[k]; });
+      if (selected.r >= s.data.length) setSingleSelection(s.data.length - 1, selected.c);
+      saveState();
+      renderGrid();
+      showToast(t("rowRemoved"), true);
+    });
+  });
+  document.getElementById("addColBtn")?.addEventListener("click", () => {
+    const s = getActiveSheet();
+    pushUndo();
+    const nextIdx = s.data[0].length;
+    s.data.forEach(row => row.push(""));
+    s.colWidths.push(165);
+    s.colHeaders.push(colLabel(nextIdx));
+    saveState();
+    renderGrid();
+  });
+  document.getElementById("delColBtn")?.addEventListener("click", () => {
+    const s = getActiveSheet();
+    if (s.data[0].length <= 1) return;
+    const removedCol = s.data[0].length - 1;
+    const hadData = s.data.some(row => String(row[removedCol] || "").trim() !== "");
+    requestConfirmIfNonEmpty(hadData, () => {
+      pushUndo();
+      s.data.forEach(row => row.pop());
+      s.colWidths.pop();
+      s.colHeaders.pop();
+      Object.keys(s.formats || {}).forEach(k => { if (Number(k.split(",")[1]) >= removedCol) delete s.formats[k]; });
+      if (selected.c >= s.data[0].length) setSingleSelection(selected.r, s.data[0].length - 1);
+      saveState();
+      renderGrid();
+      showToast(t("colRemoved"), true);
+    });
+  });
+
+  const newGridModal = document.getElementById("newGridModal");
+  function openNewGridModal() {
+    if (newGridModal) newGridModal.hidden = false;
+  }
+  function closeNewGridModal() {
+    if (newGridModal) newGridModal.hidden = true;
+  }
+
+  // Table creation, opening, starring, renaming, deleting
+  function createNewSheet(tpl = "blank") {
+    const gridName = `Grid ${sheets.length + 1}`;
+    let sh;
+    if (tpl === "weekly") {
+      const isAr = lang === "ar";
+      const days = isAr
+        ? ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"]
+        : ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+      sh = makeDefaultSheet(null, gridName, Array.from({ length: 7 }, () => ["", "", ""]));
+      sh.rowHeaders = days;
+      sh.colHeaders = isAr ? ["المادة / المهمة", "الوقت", "ملاحظات"] : ["Task / Subject", "Time", "Notes"];
+      sh.colWidths = [220, 150, 190];
+    } else if (tpl === "compact") {
+      sh = makeDefaultSheet(null, gridName, Array.from({ length: 4 }, () => ["", "", ""]));
+    } else {
+      sh = makeDefaultSheet(null, gridName);
+    }
+    sheets.unshift(sh);
+    activeSheetId = sh.id;
+    setSingleSelection(0, 0);
+    undoStack = [];
+    redoStack = [];
+    setViewMode("editor");
+    saveState();
+    sidebar.classList.remove("open");
+    sidebarOverlay.classList.remove("active");
+  }
+
+  function openSheet(id) {
+    activeSheetId = id;
+    setSingleSelection(0, 0);
+    undoStack = [];
+    redoStack = [];
+    setViewMode("editor");
+    saveState();
+    sidebar.classList.remove("open");
+    sidebarOverlay.classList.remove("active");
+  }
+
+  function openSheetContextMenu(sheetId, triggerBtn) {
+    contextTargetSheetId = sheetId;
+    const s = sheets.find(x => x.id === sheetId);
+    if (!s) return;
+    document.getElementById("ctxStarSheetBtn").innerHTML = `<i class="${s.starred ? "fa-solid" : "fa-regular"} fa-star"></i> <span>${escapeHtml(s.starred ? t("unstarGrid") : t("starGrid"))}</span>`;
+    sheetContextMenu.hidden = false;
+    const rect = triggerBtn.getBoundingClientRect();
+    sheetContextMenu.style.top = `${Math.min(rect.bottom + 6, window.innerHeight - 140)}px`;
+    sheetContextMenu.style.left = `${Math.min(rect.left, window.innerWidth - 200)}px`;
+  }
+
+  document.getElementById("newSheetBtn")?.addEventListener("click", openNewGridModal);
+  document.getElementById("railNewSheetBtn")?.addEventListener("click", openNewGridModal);
+  document.getElementById("mobileNewSheetBtn")?.addEventListener("click", openNewGridModal);
+  document.getElementById("emptyHeroCreateBtn")?.addEventListener("click", openNewGridModal);
+  document.getElementById("newGridCloseBtn")?.addEventListener("click", closeNewGridModal);
+  newGridModal?.addEventListener("click", e => {
+    if (e.target === newGridModal) { closeNewGridModal(); return; }
+    const btn = e.target.closest("[data-grid-tpl]");
+    if (btn) {
+      closeNewGridModal();
+      createNewSheet(btn.dataset.gridTpl);
+    }
+  });
+
+  document.getElementById("navAllTablesBtn")?.addEventListener("click", () => {
+    setViewMode("all");
+    sidebar.classList.remove("open");
+    sidebarOverlay.classList.remove("active");
+  });
+  document.getElementById("railAllTablesBtn")?.addEventListener("click", () => setViewMode("all"));
+  document.getElementById("navStarredBtn")?.addEventListener("click", () => {
+    setViewMode("starred");
+    sidebar.classList.remove("open");
+    sidebarOverlay.classList.remove("active");
+  });
+
+  document.getElementById("toggleRecentBtn")?.addEventListener("click", e => {
+    const btn = e.currentTarget;
+    const exp = btn.getAttribute("aria-expanded") !== "false";
+    btn.setAttribute("aria-expanded", String(!exp));
+    sidebarSheetsList.classList.toggle("collapsed", exp);
+  });
+
+  sidebarSheetsList?.addEventListener("click", e => {
+    const more = e.target.closest("[data-more-sheet]");
+    if (more) { e.stopPropagation(); openSheetContextMenu(more.dataset.moreSheet, more); return; }
+    const row = e.target.closest("[data-sheet-id]");
+    if (row) openSheet(row.dataset.sheetId);
+  });
+
+  tablesCardsGrid?.addEventListener("click", e => {
+    const more = e.target.closest("[data-more-sheet]");
+    if (more) { e.stopPropagation(); openSheetContextMenu(more.dataset.moreSheet, more); return; }
+    const star = e.target.closest("[data-toggle-star]");
+    if (star) {
+      e.stopPropagation();
+      const s = sheets.find(x => x.id === star.dataset.toggleStar);
+      if (s) { s.starred = !s.starred; saveState(); renderAllTablesOverview(); renderSheetsNav(); }
+      return;
+    }
+    const card = e.target.closest("[data-open-sheet]");
+    if (card) openSheet(card.dataset.openSheet);
+  });
+
+  document.getElementById("ctxRenameSheetBtn")?.addEventListener("click", () => {
+    const s = sheets.find(x => x.id === contextTargetSheetId);
+    sheetContextMenu.hidden = true;
+    if (!s) return;
+    openSheet(s.id);
+    setTimeout(() => { sheetTitleInput?.focus(); sheetTitleInput?.select(); }, 40);
+  });
+  document.getElementById("ctxStarSheetBtn")?.addEventListener("click", () => {
+    const s = sheets.find(x => x.id === contextTargetSheetId);
+    sheetContextMenu.hidden = true;
+    if (!s) return;
+    s.starred = !s.starred;
+    saveState();
+    renderSheetsNav();
+    if (currentMode === "editor") updateFormulaBarAndToolbar();
+    else renderAllTablesOverview();
+  });
+  document.getElementById("ctxDeleteSheetBtn")?.addEventListener("click", () => {
+    sheetContextMenu.hidden = true;
+    sheets = sheets.filter(s => s.id !== contextTargetSheetId);
+    if (activeSheetId === contextTargetSheetId) activeSheetId = sheets[0]?.id || "";
+    saveState();
+    renderSheetsNav();
+    if (!sheets.length || currentMode === "editor") setViewMode("editor");
+    else renderAllTablesOverview();
+  });
+
+  let titlePreSnap = null;
+  sheetTitleInput?.addEventListener("focus", () => {
+    const s = getActiveSheet();
+    if (s) titlePreSnap = snapshotSheet(s);
+  });
+  sheetTitleInput?.addEventListener("input", () => {
+    const s = getActiveSheet();
+    if (!s) return;
+    s.name = sheetTitleInput.value || "Untitled";
+    saveState();
+    renderSheetsNav();
+  });
+  sheetTitleInput?.addEventListener("blur", () => {
+    const s = getActiveSheet();
+    if (s && titlePreSnap && JSON.parse(titlePreSnap).name !== s.name) pushUndo(titlePreSnap);
+    titlePreSnap = null;
+  });
+
+  // Centered Search Modal (Codev Note replica)
+  function renderSearchModalResults(query) {
+    const q = (query || "").trim().toLowerCase();
+    searchResultsTitle.textContent = q ? t("matchingGrids") : t("recentGrids");
+    const matches = sheets.filter(s => {
+      if (!q) return true;
+      if (s.name.toLowerCase().includes(q)) return true;
+      return s.data.some((row, r) => row.some((_, c) => evalCell(s, r, c).toLowerCase().includes(q)));
+    });
+    if (!matches.length) {
+      searchResults.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-subtle);font-size:0.86rem;">${escapeHtml(t("noMatches"))}</div>`;
+      return;
+    }
+    searchResults.innerHTML = matches.map(s => `
+      <button type="button" class="search-result-item" data-search-sheet="${s.id}">
+        <span class="search-result-main">
+          <img src="images/logo.svg?v=7" alt="" class="mini-grid-logo" />
+          <span class="search-result-title">${escapeHtml(s.name)}</span>
+        </span>
+        <span class="search-result-sub">${s.data.length} × ${s.data[0]?.length || 1}</span>
+      </button>
+    `).join("");
+  }
+  function openSearchModal() {
+    searchModal.hidden = false;
+    searchModalInput.value = "";
+    renderSearchModalResults("");
+    setTimeout(() => searchModalInput.focus(), 30);
+  }
+  function closeSearchModal() { searchModal.hidden = true; }
+
+  document.getElementById("openSearchBtn")?.addEventListener("click", openSearchModal);
+  document.getElementById("railSearchBtn")?.addEventListener("click", openSearchModal);
+  document.getElementById("closeSearchBtn")?.addEventListener("click", closeSearchModal);
+  searchModal?.addEventListener("click", e => { if (e.target === searchModal) closeSearchModal(); });
+  searchModalInput?.addEventListener("input", e => renderSearchModalResults(e.target.value));
+  searchResults?.addEventListener("click", e => {
+    const btn = e.target.closest("[data-search-sheet]");
+    if (!btn) return;
+    closeSearchModal();
+    openSheet(btn.dataset.searchSheet);
+  });
+
+  // Rail Recents Popover
+  document.getElementById("railRecentBtn")?.addEventListener("click", e => {
+    e.stopPropagation();
+    if (!railPopover.hidden) { railPopover.hidden = true; return; }
+    railPopover.innerHTML = `
+      <div class="rail-popover-title">${escapeHtml(t("recent"))}</div>
+      ${sheets.map(s => `
+        <button type="button" class="rail-popover-item ${s.id === activeSheetId ? "active" : ""}" data-rail-sheet="${s.id}">
+          <img src="images/logo.svg?v=7" alt="" class="mini-grid-logo" />
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(s.name)}</span>
+        </button>`).join("")}
+    `;
+    const rect = e.currentTarget.getBoundingClientRect();
+    railPopover.hidden = false;
+    railPopover.style.top = `${Math.max(12, Math.min(rect.top, window.innerHeight - railPopover.offsetHeight - 12))}px`;
+  });
+  railPopover?.addEventListener("click", e => {
+    const btn = e.target.closest("[data-rail-sheet]");
+    if (btn) { railPopover.hidden = true; openSheet(btn.dataset.railSheet); }
+  });
+
+  function updateHandlePosition() {
+    if (!sidebarResizeHandle) return;
+    const edge = document.body.classList.contains("sidebar-collapsed") ? 54 : sidebar.getBoundingClientRect().width;
+    sidebarResizeHandle.style.insetInlineStart = `${edge}px`;
+  }
+
+  // Sidebar Drag-to-Resize & Drag-to-Collapse (works expanded AND collapsed!)
+  function initSidebarResize() {
+    if (!sidebarResizeHandle) return;
+    const saved = Number(localStorage.getItem("tablehub_sidebar_width"));
+    const minimum = 248, collapseThreshold = 130, collapsedWidth = 54;
+    const initialWidth = Number.isFinite(saved) && saved >= minimum ? saved : 260;
+    sidebar.style.width = `${initialWidth}px`;
+    sidebar.style.flexBasis = `${initialWidth}px`;
+    updateHandlePosition();
+
+    let startX = 0, startW = initialWidth, lastValidW = initialWidth, dragging = false, startedCollapsed = false;
+    const delta = (ev, origin) => document.documentElement.dir === "rtl" ? origin - ev.clientX : ev.clientX - origin;
+
+    sidebarResizeHandle.addEventListener("pointerdown", ev => {
+      if (window.innerWidth <= 730) return;
+      startedCollapsed = document.body.classList.contains("sidebar-collapsed");
+      startX = ev.clientX;
+      startW = startedCollapsed ? collapsedWidth : sidebar.getBoundingClientRect().width;
+      lastValidW = Math.max(minimum, parseFloat(sidebar.style.width) || initialWidth);
+      dragging = true;
+      sidebarResizeHandle.setPointerCapture(ev.pointerId);
+      document.body.classList.add("sidebar-resizing");
+      ev.preventDefault();
+    });
+    sidebarResizeHandle.addEventListener("pointermove", ev => {
+      if (!dragging) return;
+      const w = startW + delta(ev, startX);
+      const maxW = Math.min(480, window.innerWidth * 0.6);
+      if (startedCollapsed) {
+        if (w < collapseThreshold) return;
+        document.body.classList.remove("sidebar-collapsed");
+        localStorage.setItem("tablehub_sidebar_collapsed", "false");
+        const clamped = Math.max(minimum, Math.min(w, maxW));
+        lastValidW = clamped;
+        sidebar.style.width = `${clamped}px`;
+        sidebar.style.flexBasis = `${clamped}px`;
+        updateHandlePosition();
+        return;
+      }
+      if (w < collapseThreshold) {
+        dragging = false;
+        document.body.classList.remove("sidebar-resizing");
+        sidebar.style.width = `${lastValidW}px`;
+        sidebar.style.flexBasis = `${lastValidW}px`;
+        document.body.classList.add("sidebar-collapsed");
+        localStorage.setItem("tablehub_sidebar_collapsed", "true");
+        updateHandlePosition();
+        return;
+      }
+      const clamped = Math.max(minimum, Math.min(w, maxW));
+      lastValidW = clamped;
+      sidebar.style.width = `${clamped}px`;
+      sidebar.style.flexBasis = `${clamped}px`;
+      updateHandlePosition();
+    });
+    const finish = () => {
+      if (!dragging) return;
+      dragging = false;
+      document.body.classList.remove("sidebar-resizing");
+      if (document.body.classList.contains("sidebar-collapsed")) { updateHandlePosition(); return; }
+      const w = Math.max(minimum, Math.round(sidebar.getBoundingClientRect().width));
+      sidebar.style.width = `${w}px`;
+      sidebar.style.flexBasis = `${w}px`;
+      localStorage.setItem("tablehub_sidebar_width", String(w));
+      updateHandlePosition();
+    };
+    sidebarResizeHandle.addEventListener("pointerup", finish);
+    sidebarResizeHandle.addEventListener("pointercancel", finish);
+    window.addEventListener("resize", updateHandlePosition);
+    sidebar.addEventListener("transitionend", updateHandlePosition);
+  }
+
+  if (localStorage.getItem("tablehub_sidebar_collapsed") === "true") document.body.classList.add("sidebar-collapsed");
+  document.getElementById("sidebarCollapseBtn")?.addEventListener("click", () => {
+    document.body.classList.add("sidebar-collapsed");
+    localStorage.setItem("tablehub_sidebar_collapsed", "true");
+    updateHandlePosition();
+  });
+  document.getElementById("railExpandBtn")?.addEventListener("click", () => {
+    document.body.classList.remove("sidebar-collapsed");
+    localStorage.setItem("tablehub_sidebar_collapsed", "false");
+    updateHandlePosition();
+  });
+  document.getElementById("mobileMenuBtn")?.addEventListener("click", () => {
+    sidebar.classList.add("open");
+    sidebarOverlay.classList.add("active");
+  });
+  sidebarOverlay?.addEventListener("click", () => {
+    sidebar.classList.remove("open");
+    sidebarOverlay.classList.remove("active");
+  });
+
+  // Export CSV, Print, Backup/Restore
+  function exportCsv() {
+    const s = getActiveSheet();
+    const csv = s.data.map((row, r) => row.map((_, c) => `"${String(evalCell(s, r, c)).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${s.name.replace(/\s+/g, "_")}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+  document.getElementById("exportCsvBtn")?.addEventListener("click", exportCsv);
+  document.getElementById("backupJsonBtn")?.addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({ sheets, activeSheetId }, null, 2)], { type: "application/json;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `codev-grid-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  document.getElementById("restoreJsonBtn")?.addEventListener("click", () => document.getElementById("restoreJsonInput")?.click());
+  document.getElementById("restoreJsonInput")?.addEventListener("change", async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const arr = Array.isArray(parsed) ? parsed : parsed?.sheets;
+      if (!Array.isArray(arr) || !arr.length) throw new Error("invalid");
+      sheets = arr.map(normalizeSheet);
+      activeSheetId = sheets[0].id;
+      undoStack = [];
+      redoStack = [];
+      saveState();
+      setViewMode(currentMode);
+      showToast(t("backupRestored"));
+    } catch { showToast(t("invalidBackup")); }
+    e.target.value = "";
+  });
+
+  // Theme & Language
+  function applyTheme(next) {
+    theme = next === "light" ? "light" : "dark";
+    localStorage.setItem("table_hub_theme", theme);
+    document.body.setAttribute("data-theme", theme);
+    const icon = document.getElementById("themeToggleIcon");
+    const txt = document.getElementById("themeToggleText");
+    if (icon) icon.className = theme === "light" ? "fa-solid fa-moon" : "fa-solid fa-sun";
+    if (txt) txt.textContent = t(theme);
+  }
+  function applyLanguage(next) {
+    lang = next === "ar" ? "ar" : "en";
+    localStorage.setItem("table_hub_lang", lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (I18N[lang][k]) el.textContent = I18N[lang][k];
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach(el => {
+      const k = el.getAttribute("data-i18n-title");
+      if (I18N[lang][k]) {
+        el.setAttribute("title", I18N[lang][k]);
+        el.setAttribute("aria-label", I18N[lang][k]);
+      }
+    });
+    updateLiveClock();
+    document.getElementById("langToggleText").textContent = lang === "ar" ? "العربية" : "English";
+    if (searchModalInput) searchModalInput.placeholder = t("searchPlaceholder");
+    if (formulaInput) formulaInput.placeholder = t("formulaPlaceholder");
+    const authName = document.getElementById("authNameInput");
+    const authEmail = document.getElementById("authEmailInput");
+    const authPwd = document.getElementById("authPasswordInput");
+    if (authName) authName.placeholder = t("nameLabel");
+    if (authEmail) authEmail.placeholder = "name@example.com";
+    if (authPwd) authPwd.placeholder = "••••••••";
+    applyTheme(theme);
+    updateAuthUI(window.TableCloudSync?.getUser?.() || null, Boolean(window.TableCloudSync?.getUser?.()));
+    if (currentMode !== "editor") renderAllTablesOverview();
+    else renderGrid();
+  }
+
+  const settingsModal = document.getElementById("settingsModal");
+  document.getElementById("updSettingsBtn")?.addEventListener("click", () => {
+    userProfileDropdown.hidden = true;
+    userProfileDropdown.classList.remove("rail-anchored");
+    settingsModal.hidden = false;
+  });
+  document.getElementById("closeSettingsModalBtn")?.addEventListener("click", () => { settingsModal.hidden = true; });
+  settingsModal?.addEventListener("click", e => { if (e.target === settingsModal) settingsModal.hidden = true; });
+  document.getElementById("themeToggleBtn")?.addEventListener("click", () => { applyTheme(theme === "dark" ? "light" : "dark"); window.TableCloudSync?.pushState(); });
+  document.getElementById("langToggleBtn")?.addEventListener("click", () => { applyLanguage(lang === "en" ? "ar" : "en"); window.TableCloudSync?.pushState(); });
+
+  // Auth UI + Note 2-Step Auth Modal (Google / Email / Phone OTP) & Profile Popover
+  const authModal = document.getElementById("authModal");
+  const authChoicePanel = document.getElementById("authChoicePanel");
+  const authMethodsPanel = document.getElementById("authMethodsPanel");
+  const authEmailTab = document.getElementById("authEmailTab");
+  const authPhoneTab = document.getElementById("authPhoneTab");
+  const authEmailPane = document.getElementById("authEmailPane");
+  const authPhonePane = document.getElementById("authPhonePane");
+  const authPhoneInput = document.getElementById("authPhoneInput");
+  const authPhoneCodeGroup = document.getElementById("authPhoneCodeGroup");
+  const authPhoneCodeInput = document.getElementById("authPhoneCodeInput");
+  const phoneSendCodeBtn = document.getElementById("phoneSendCodeBtn");
+  const phoneVerifyCodeBtn = document.getElementById("phoneVerifyCodeBtn");
+  const authErrorMsg = document.getElementById("authErrorMsg");
+  const authChoiceErrorMsg = document.getElementById("authChoiceErrorMsg");
+  let isCreateAccountMode = false;
+  let activeAuthMethod = "email";
+
+  function setAvatar(el, user) {
+    if (!el) return;
+    if (user?.photoURL) el.innerHTML = `<img src="${user.photoURL}" alt="" />`;
+    else if (user) el.textContent = (user.displayName || user.email || user.phoneNumber || "U").trim()[0].toUpperCase();
+    else el.innerHTML = '<i class="fa-solid fa-user"></i>';
+  }
+  function updateAuthUI(user, connected) {
+    setAvatar(document.getElementById("sidebarAvatar"), user);
+    setAvatar(document.getElementById("railAvatar"), user);
+    setAvatar(document.getElementById("modalAvatar"), user);
+    setAvatar(document.getElementById("updAvatar"), user);
+    const nameEl = document.getElementById("sidebarUserName");
+    const statusEl = document.getElementById("sidebarSyncStatus");
+    const dotEl = document.getElementById("sidebarSyncDot");
+    const settingsSyncDesc = document.getElementById("settingsSyncDesc");
+    const outView = document.getElementById("authSignedOutView");
+    const inView = document.getElementById("authSignedInView");
+    const overviewSignIn = document.getElementById("overviewSignInBtn");
+    const editorSignIn = document.getElementById("editorSignInBtn");
+    const emptySignIn = document.getElementById("emptySignInBtn");
+    const updBadge = document.getElementById("updProviderBadge");
+
+    if (user) {
+      const displayName = user.displayName || user.phoneNumber || user.email?.split("@")[0] || "Account";
+      const isGoogle = user.providerData?.some(p => p.providerId === "google.com");
+      const isPhone = user.providerData?.some(p => p.providerId === "phone") || Boolean(user.phoneNumber && !user.email);
+      if (nameEl) nameEl.textContent = displayName;
+      if (statusEl) statusEl.textContent = connected ? t("syncedCloud") : t("syncing");
+      if (settingsSyncDesc) settingsSyncDesc.textContent = connected ? t("syncedCloudDesc") : t("syncing");
+      dotEl?.classList.toggle("online", Boolean(connected));
+      document.getElementById("updName").textContent = displayName;
+      document.getElementById("updEmail").textContent = user.email || user.phoneNumber || "";
+      if (updBadge) {
+        updBadge.textContent = isGoogle ? t("googleAccount") : isPhone ? t("authPhoneTab") : t("emailAccount");
+        updBadge.hidden = false;
+      }
+      document.getElementById("updSignOutBtn").hidden = false;
+      document.getElementById("updSignOutDivider").hidden = false;
+      document.getElementById("updProfileBtn").querySelector("span").textContent = t("profile");
+      document.getElementById("modalUserName").textContent = displayName;
+      document.getElementById("modalUserEmail").textContent = user.email || user.phoneNumber || "";
+      document.getElementById("modalSyncBadge").textContent = connected ? t("syncedCloud") : t("syncing");
+      outView.hidden = true;
+      inView.hidden = false;
+      if (overviewSignIn) overviewSignIn.hidden = true;
+      if (editorSignIn) editorSignIn.hidden = true;
+      if (emptySignIn) emptySignIn.hidden = true;
+    } else {
+      if (nameEl) nameEl.textContent = t("localGuest");
+      if (statusEl) statusEl.textContent = t("localOnly");
+      if (settingsSyncDesc) settingsSyncDesc.textContent = t("localOnlyDesc");
+      dotEl?.classList.remove("online");
+      document.getElementById("updName").textContent = t("localGuest");
+      document.getElementById("updEmail").textContent = t("localOnly");
+      if (updBadge) updBadge.hidden = true;
+      document.getElementById("updSignOutBtn").hidden = true;
+      document.getElementById("updSignOutDivider").hidden = true;
+      document.getElementById("updProfileBtn").querySelector("span").textContent = t("signIn");
+      outView.hidden = false;
+      inView.hidden = true;
+      if (overviewSignIn) overviewSignIn.hidden = false;
+      if (editorSignIn) editorSignIn.hidden = false;
+      if (emptySignIn) emptySignIn.hidden = false;
+    }
+  }
+
+  function syncAuthModeUI() {
+    document.getElementById("authNameGroup").hidden = !isCreateAccountMode;
+    document.getElementById("authModalTitle").textContent = isCreateAccountMode ? t("authTitleCreate") : t("authTitle");
+    document.getElementById("authSubmitBtn").textContent = isCreateAccountMode ? t("submitCreate") : t("submitSignIn");
+    document.getElementById("authToggleText").textContent = isCreateAccountMode ? t("hasAccount") : t("noAccount");
+    document.getElementById("authSwitchModeBtn").textContent = isCreateAccountMode ? t("signInInstead") : t("createAccount");
+  }
+
+  function setAuthMethodTab(method) {
+    activeAuthMethod = method === "phone" ? "phone" : "email";
+    const isPhone = activeAuthMethod === "phone";
+    if (authEmailTab) {
+      authEmailTab.classList.toggle("active", !isPhone);
+      authEmailTab.setAttribute("aria-selected", String(!isPhone));
+    }
+    if (authPhoneTab) {
+      authPhoneTab.classList.toggle("active", isPhone);
+      authPhoneTab.setAttribute("aria-selected", String(isPhone));
+    }
+    if (authEmailPane) authEmailPane.hidden = isPhone;
+    if (authPhonePane) authPhonePane.hidden = !isPhone;
+    if (authErrorMsg) authErrorMsg.hidden = true;
+  }
+
+  function showAuthError(el, err) {
+    if (!el) return;
+    const code = err?.code || "";
+    let msg = err?.message || "Authentication failed";
+    if (code === "auth/operation-not-supported-in-this-environment" || msg.includes("location.protocol")) {
+      msg = t("fileProtoAuthErr");
+    } else if (code === "auth/invalid-phone-number") {
+      msg = t("authPhoneInvalid");
+    } else if (code === "auth/invalid-verification-code" || code === "auth/missing-verification-code") {
+      msg = t("authCodeInvalid");
+    }
+    el.textContent = msg;
+    el.hidden = false;
+  }
+
+  document.getElementById("sidebarAuthBtn")?.addEventListener("click", e => {
+    e.stopPropagation();
+    userProfileDropdown.classList.remove("rail-anchored");
+    userProfileDropdown.hidden = !userProfileDropdown.hidden;
+  });
+  document.getElementById("railAuthBtn")?.addEventListener("click", e => {
+    e.stopPropagation();
+    const isHidden = userProfileDropdown.hidden;
+    userProfileDropdown.classList.toggle("rail-anchored", isHidden);
+    userProfileDropdown.hidden = !isHidden;
+  });
+  document.addEventListener("click", e => {
+    if (!userProfileDropdown.hidden && !e.target.closest("#userProfileDropdown") && !e.target.closest("#sidebarAuthBtn") && !e.target.closest("#railAuthBtn")) {
+      userProfileDropdown.hidden = true;
+      userProfileDropdown.classList.remove("rail-anchored");
+    }
+    if (!sheetContextMenu.hidden && !e.target.closest("#sheetContextMenu") && !e.target.closest("[data-more-sheet]")) sheetContextMenu.hidden = true;
+    if (!cellContextMenu.hidden && !e.target.closest("#cellContextMenu")) {
+      cellContextMenu.hidden = true;
+      setCellMenuView("main");
+    }
+    if (fxPopover && !fxPopover.hidden && !e.target.closest("#fxContainer")) {
+      fxPopover.hidden = true;
+      fxToggleBtn?.classList.remove("active");
+    }
+    if (!railPopover.hidden && !e.target.closest("#railPopover") && !e.target.closest("#railRecentBtn")) railPopover.hidden = true;
+  });
+
+  function openAuthModal() {
+    userProfileDropdown.hidden = true;
+    userProfileDropdown.classList.remove("rail-anchored");
+    if (authErrorMsg) authErrorMsg.hidden = true;
+    if (authChoiceErrorMsg) authChoiceErrorMsg.hidden = true;
+    if (authChoicePanel) authChoicePanel.hidden = false;
+    if (authMethodsPanel) authMethodsPanel.hidden = true;
+    if (authPhoneCodeGroup) authPhoneCodeGroup.hidden = true;
+    if (authPhoneCodeInput) authPhoneCodeInput.value = "";
+    if (phoneSendCodeBtn) phoneSendCodeBtn.textContent = t("authSendCode");
+    isCreateAccountMode = false;
+    setAuthMethodTab("email");
+    syncAuthModeUI();
+    authModal.hidden = false;
+  }
+  document.getElementById("updProfileBtn")?.addEventListener("click", openAuthModal);
+  document.getElementById("overviewSignInBtn")?.addEventListener("click", openAuthModal);
+  document.getElementById("editorSignInBtn")?.addEventListener("click", openAuthModal);
+  document.getElementById("emptySignInBtn")?.addEventListener("click", openAuthModal);
+  document.getElementById("phoneEmailChoiceBtn")?.addEventListener("click", () => {
+    authChoicePanel.hidden = true;
+    authMethodsPanel.hidden = false;
+    setAuthMethodTab("email");
+    if (authErrorMsg) authErrorMsg.hidden = true;
+  });
+  document.getElementById("authBackBtn")?.addEventListener("click", () => {
+    authMethodsPanel.hidden = true;
+    authChoicePanel.hidden = false;
+    if (authChoiceErrorMsg) authChoiceErrorMsg.hidden = true;
+  });
+  authEmailTab?.addEventListener("click", () => setAuthMethodTab("email"));
+  authPhoneTab?.addEventListener("click", () => setAuthMethodTab("phone"));
+  document.getElementById("authSwitchModeBtn")?.addEventListener("click", () => {
+    isCreateAccountMode = !isCreateAccountMode;
+    syncAuthModeUI();
+  });
+  document.getElementById("updSignOutBtn")?.addEventListener("click", async () => {
+    userProfileDropdown.hidden = true;
+    await window.TableCloudSync?.signOut();
+  });
+  document.getElementById("closeAuthModalBtn")?.addEventListener("click", () => { authModal.hidden = true; });
+  authModal?.addEventListener("click", e => { if (e.target === authModal) authModal.hidden = true; });
+  document.getElementById("togglePwdBtn")?.addEventListener("click", () => {
+    const pwd = document.getElementById("authPasswordInput");
+    const isPwd = pwd.type === "password";
+    pwd.type = isPwd ? "text" : "password";
+    document.getElementById("togglePwdBtn").innerHTML = isPwd ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+  });
+  document.getElementById("googleSignInBtn")?.addEventListener("click", async () => {
+    if (authChoiceErrorMsg) authChoiceErrorMsg.hidden = true;
+    try {
+      await window.TableCloudSync?.signInWithGoogle();
+      authModal.hidden = true;
+    } catch (err) {
+      showAuthError(authChoiceErrorMsg, err);
+    }
+  });
+  document.getElementById("emailAuthForm")?.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (authErrorMsg) authErrorMsg.hidden = true;
+    const email = document.getElementById("authEmailInput").value.trim();
+    const pwd = document.getElementById("authPasswordInput").value;
+    const name = document.getElementById("authNameInput").value.trim();
+    try {
+      if (isCreateAccountMode) {
+        await window.TableCloudSync?.createEmailAccount(email, pwd, name);
+      } else {
+        await window.TableCloudSync?.signInWithEmail(email, pwd);
+      }
+      authModal.hidden = true;
+    } catch (err) { showAuthError(authErrorMsg, err); }
+  });
+  phoneSendCodeBtn?.addEventListener("click", async () => {
+    if (authErrorMsg) authErrorMsg.hidden = true;
+    const phone = (authPhoneInput?.value || "").replace(/[^\d+]/g, "");
+    if (!/^\+\d{8,15}$/.test(phone)) {
+      showAuthError(authErrorMsg, { message: t("authPhoneInvalid") });
+      return;
+    }
+    phoneSendCodeBtn.disabled = true;
+    try {
+      await window.TableCloudSync?.requestPhoneVerification(phone, "phoneRecaptchaContainer");
+      if (authPhoneCodeGroup) authPhoneCodeGroup.hidden = false;
+      phoneSendCodeBtn.textContent = t("authResendCode");
+      showToast(t("authCodeSent"));
+      setTimeout(() => authPhoneCodeInput?.focus(), 40);
+    } catch (err) {
+      showAuthError(authErrorMsg, err);
+    } finally {
+      phoneSendCodeBtn.disabled = false;
+    }
+  });
+  phoneVerifyCodeBtn?.addEventListener("click", async () => {
+    if (authErrorMsg) authErrorMsg.hidden = true;
+    const code = (authPhoneCodeInput?.value || "").trim();
+    if (!/^\d{4,8}$/.test(code)) {
+      showAuthError(authErrorMsg, { message: t("authCodeInvalid") });
+      return;
+    }
+    phoneVerifyCodeBtn.disabled = true;
+    try {
+      await window.TableCloudSync?.verifyPhoneCode(code);
+      authModal.hidden = true;
+    } catch (err) {
+      showAuthError(authErrorMsg, err);
+    } finally {
+      phoneVerifyCodeBtn.disabled = false;
+    }
+  });
+  document.getElementById("forceSyncBtn")?.addEventListener("click", () => window.TableCloudSync?.pushStateNow());
+  document.getElementById("signOutBtn")?.addEventListener("click", async () => { await window.TableCloudSync?.signOut(); authModal.hidden = true; });
+
+  window.addEventListener("tablehub:auth-changed", e => updateAuthUI(e.detail?.user || null, Boolean(e.detail?.user)));
+  window.addEventListener("tablehub:sync-status", e => updateAuthUI(e.detail?.user || null, Boolean(e.detail?.connected)));
+  window.addEventListener("tablehub:cloud-updated", () => {
+    try {
+      const raw = JSON.parse(localStorage.getItem("tablehub_sheets_v2") || "null");
+      if (Array.isArray(raw)) sheets = raw.map(normalizeSheet);
+      activeSheetId = localStorage.getItem("tablehub_active_sheet_v2") || (sheets[0]?.id || "");
+      if (sheets.length && !sheets.some(s => s.id === activeSheetId)) activeSheetId = sheets[0].id;
+    } catch {}
+    applyTheme(localStorage.getItem("table_hub_theme") || "dark");
+    applyLanguage(localStorage.getItem("table_hub_lang") || "en");
+    setViewMode(currentMode);
+  });
+
+  function updateLiveClock() {
+    const dayEl = document.getElementById("liveDayLabel");
+    const timeEl = document.getElementById("liveTimeLabel");
+    if (!dayEl || !timeEl) return;
+    const now = new Date();
+    const dayLocale = lang === "ar" ? "ar-EG" : "en-US";
+    const timeLocale = lang === "ar" ? "ar-EG-u-nu-latn" : "en-US";
+    dayEl.textContent = now.toLocaleDateString(dayLocale, { weekday: "long" });
+    timeEl.textContent = now.toLocaleTimeString(timeLocale, { hour: "numeric", minute: "2-digit", second: "2-digit" });
+  }
+  updateLiveClock();
+  setInterval(updateLiveClock, 1000);
+
+  // Init
+  initSidebarResize();
+  applyTheme(theme);
+  applyLanguage(lang);
+  setViewMode(currentMode);
+
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    if (editingCell || currentMode !== "editor") return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => renderGrid(), 120);
+  });
+})();
