@@ -1632,13 +1632,15 @@ html[dir="rtl"] .auth-back-button i { transform: rotate(180deg); }
 
 .toast {
   position: fixed;
-  bottom: 24px;
-  inset-inline-end: 24px;
+  bottom: 22px;
+  left: 22px;
+  right: auto;
+  overflow: hidden;
   z-index: 3000;
   background: #141417;
   color: var(--text-main);
   border: 1px solid #26262d;
-  padding: 9px 14px;
+  padding: 10px 14px 12px;
   border-radius: 14px;
   font-size: 0.88rem;
   font-weight: 600;
@@ -1648,6 +1650,24 @@ html[dir="rtl"] .auth-back-button i { transform: rotate(180deg); }
   gap: 14px;
   white-space: nowrap;
   max-width: calc(100vw - 32px);
+}
+.toast::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #f43f5e, #e11d48);
+  transform-origin: left center;
+}
+.toast.is-timing::after {
+  animation: tableToastTimer var(--toast-dur, 2400ms) linear forwards;
+}
+.toast:hover::after { animation-play-state: paused; }
+@keyframes tableToastTimer {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
 }
 body[data-theme="light"] .toast { background: #ffffff; border-color: var(--border); }
 .toast-content { display: inline-flex; align-items: center; gap: 9px; }
@@ -1696,7 +1716,7 @@ body[data-theme="light"] .toast-undo-btn { background: #fef2f2; border-color: #f
   .col-sort-btn { display: none; }
   .col-sort-btn.is-sorted { display: inline-flex; width: 16px; height: 16px; }
   .cell-display, .cell-editor-input { padding: 6px 8px; font-size: 0.84rem; }
-  .toast { bottom: 16px; inset-inline-end: 16px; }
+  .toast { bottom: 16px; left: 14px; right: auto; }
 }
 
 @media print {

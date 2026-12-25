@@ -420,9 +420,14 @@
     const undoBtnEl = document.getElementById("toastUndoBtn");
     if (msgEl) msgEl.textContent = msg;
     if (undoBtnEl) undoBtnEl.hidden = !withUndo;
+    const dur = withUndo ? 4200 : 2400;
+    toastEl.style.setProperty("--toast-dur", `${dur}ms`);
+    toastEl.classList.remove("is-timing");
     toastEl.hidden = false;
+    void toastEl.offsetWidth;
+    toastEl.classList.add("is-timing");
     clearTimeout(toastEl._t);
-    toastEl._t = setTimeout(() => { toastEl.hidden = true; }, withUndo ? 4200 : 2200);
+    toastEl._t = setTimeout(() => { toastEl.hidden = true; }, dur);
   }
   document.getElementById("toastUndoBtn")?.addEventListener("click", () => {
     toastEl.hidden = true;
