@@ -1,181 +1,353 @@
-(() => {
-  "use strict";
+/* Firebase Auth & Real-Time Cloud Sync for Codev Grid (Firestore nested-array-safe, full state sync) */
+(function () {
+  const firebaseConfig = {
+    apiKey: "AIzaSyBlXhmRckcbwsAc9uX432CEnEbDRc3k7HE",
+    authDomain: "table-hub-514616.firebaseapp.com",
+    projectId: "table-hub-514616",
+    storageBucket: "table-hub-514616.firebasestorage.app",
+    messagingSenderId: "592566520210",
+    appId: "1:592566520210:web:57bf5c0c38aa05c9b5194b"
+  };
 
-  const SHEETS_KEY = "tablehub_sheets_v2";
-  const ACTIVE_KEY = "tablehub_active_sheet_v2";
-  const VIEW_KEY = "tablehub_view_mode";
-  const THEME_KEY = "table_hub_theme";
-  const LANG_KEY = "table_hub_lang";
-  const COLLAPSED_KEY = "tablehub_sidebar_collapsed";
-  const WIDTH_KEY = "tablehub_sidebar_width";
-  const UPDATED_AT_KEY = "tablehub_state_updated_at";
+  if (typeof firebase === "undefined") {
+    console.warn("Firebase SDK not loaded; running Codev Grid in local-only mode.");
+    return;
+  }
 
-  const api = () => window.CodevApi;
-  const DEVICE_ID = api()?.DEVICE_ID || ("dev_" + Math.random().toString(36).slice(2, 10));
+  const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+  const auth = app.auth();
+  const db = app.firestore();
 
+  try {
+    db.settings({ experimentalAutoDetectLongPolling: true, merge: true });
+  } catch {}
+
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {
+    auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(() => {});
+  });
+
+  const tableDocRef = uid => db.collection("users").doc(uid).collection("tablehub").doc("state");
+
+  let currentUser = null;
+  let watchUnsub = null;
+  let isApplyingRemote = false;
   let pushTimer = null;
-  let lastPhoneNumber = "";
-  let unsubEvent = null;
+  let phoneConfirmation = null;
+  let phoneRecaptchaVerifier = null;
 
-  function emitSyncStatus(status, detail = "") {
-    const user = api()?.getUser?.() || null;
-    const connected = Boolean(user) && status !== "error";
-    window.dispatchEvent(new CustomEvent("tablehub:sync-status", { detail: { status, detail, user, connected } }));
-  }
-
-  function safeJsonParse(raw, fallback) {
-    try { return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
-  }
-
-  function readLocalState() {
-    const sheets = safeJsonParse(localStorage.getItem(SHEETS_KEY), []);
-    return {
-      sheets: Array.isArray(sheets) ? sheets : [],
-      activeSheetId: localStorage.getItem(ACTIVE_KEY) || (sheets[0]?.id || ""),
-      viewMode: localStorage.getItem(VIEW_KEY) || "editor",
-      theme: localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark",
-      lang: localStorage.getItem(LANG_KEY) === "ar" ? "ar" : "en",
-      sidebarCollapsed: localStorage.getItem(COLLAPSED_KEY) === "true",
-      sidebarWidth: Number(localStorage.getItem(WIDTH_KEY)) || 260,
-      updatedAt: Number(localStorage.getItem(UPDATED_AT_KEY)) || 0,
-      deviceId: DEVICE_ID
-    };
-  }
-
-  function writeLocalState(state) {
-    localStorage.setItem(SHEETS_KEY, JSON.stringify(Array.isArray(state.sheets) ? state.sheets : []));
-    localStorage.setItem(ACTIVE_KEY, String(state.activeSheetId || state.sheets?.[0]?.id || ""));
-    localStorage.setItem(VIEW_KEY, state.viewMode || "editor");
-    localStorage.setItem(THEME_KEY, state.theme === "light" ? "light" : "dark");
-    localStorage.setItem(LANG_KEY, state.lang === "ar" ? "ar" : "en");
-    localStorage.setItem(COLLAPSED_KEY, String(Boolean(state.sidebarCollapsed)));
-    localStorage.setItem(WIDTH_KEY, String(Number(state.sidebarWidth) || 260));
-    localStorage.setItem(UPDATED_AT_KEY, String(Number(state.updatedAt) || Date.now()));
-  }
-
-  function isBlankDefaultOnly(state) {
-    if (!state || !Array.isArray(state.sheets) || state.sheets.length === 0) return true;
-    return false;
-  }
-
-  function applyCloudSnapshot(remote) {
-    if (!remote || !Array.isArray(remote.sheets)) return;
-    if (remote.deviceId && remote.deviceId === DEVICE_ID) return;
-
-    const local = readLocalState();
-    const localUpdated = Number(local?.updatedAt) || 0;
-    const remoteUpdated = Number(remote.updatedAt) || 0;
-    if (isBlankDefaultOnly(local) || remoteUpdated >= localUpdated) {
-      writeLocalState(remote);
-      window.dispatchEvent(new CustomEvent("tablehub:cloud-updated", { detail: remote }));
-      emitSyncStatus("synced");
+  function clearPhoneVerification() {
+    phoneConfirmation = null;
+    if (phoneRecaptchaVerifier) {
+      try { phoneRecaptchaVerifier.clear(); } catch {}
+      phoneRecaptchaVerifier = null;
     }
   }
 
-  async function pullStateFromCloud() {
-    const u = api()?.getUser?.();
-    if (!u) return;
-    emitSyncStatus("syncing");
+  function getDeviceId() {
+    let id = localStorage.getItem("tablehub_device_id");
+    if (!id) {
+      id = "tdev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+      localStorage.setItem("tablehub_device_id", id);
+    }
+    return id;
+  }
+
+  function safeParse(key, fallback) {
     try {
-      const data = await api().request("/api/table/state");
-      if (data.state) {
-        applyCloudSnapshot(data.state);
-      } else {
-        const local = readLocalState();
-        if (!isBlankDefaultOnly(local)) {
-          await pushStateNow(true);
-        } else {
-          emitSyncStatus("synced");
-        }
-      }
-    } catch (err) {
-      emitSyncStatus("error", err?.message || "Sync failed");
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
     }
   }
 
-  async function pushStateNow(force = false) {
-    const user = api()?.getUser?.();
-    if (!user) return;
-    const state = readLocalState();
-    emitSyncStatus("syncing");
-    try {
-      const res = await api().request("/api/table/state", {
-        method: "PUT",
-        body: JSON.stringify({ ...state, updatedAt: state.updatedAt || Date.now(), deviceId: DEVICE_ID, force })
-      });
-      if (res.conflictResolvedWithServer && res.state) {
-        applyCloudSnapshot(res.state);
-      } else {
-        emitSyncStatus("synced");
-      }
-    } catch (err) {
-      emitSyncStatus("error", err?.message || "Save failed");
-    }
-  }
-
-  function schedulePush(delay = 500) {
-    const user = api()?.getUser?.();
-    if (!user) return;
-    localStorage.setItem(UPDATED_AT_KEY, String(Date.now()));
-    emitSyncStatus("syncing");
-    clearTimeout(pushTimer);
-    pushTimer = setTimeout(() => { pushStateNow(true); }, delay);
-  }
-
-  if (api()) {
-    api().onAuthChange(user => {
-      window.dispatchEvent(new CustomEvent("tablehub:auth-changed", { detail: { user: user || null } }));
-      if (unsubEvent) { unsubEvent(); unsubEvent = null; }
-      if (user) {
-        unsubEvent = api().onEvent("table_updated", ev => {
-          if (ev?.deviceId && ev.deviceId === DEVICE_ID) return;
-          pullStateFromCloud();
-        });
-        pullStateFromCloud();
-      } else {
-        emitSyncStatus("local");
-      }
+  // Firestore does NOT support nested arrays (string[][]). Encode rows as [{ c: [...] }] and decode back.
+  function encodeSheetsForCloud(list) {
+    if (!Array.isArray(list)) return [];
+    return list.map(s => {
+      const rowsArr = Array.isArray(s?.data) ? s.data : [];
+      return {
+        id: String(s?.id || ""),
+        name: String(s?.name || "Grid 1"),
+        starred: Boolean(s?.starred),
+        updatedAt: Number(s?.updatedAt || Date.now()),
+        cornerLabel: String(s?.cornerLabel || ""),
+        colWidths: Array.isArray(s?.colWidths) ? s.colWidths.map(n => Number(n) || 165) : [],
+        colHeaders: Array.isArray(s?.colHeaders) ? s.colHeaders.map(x => String(x ?? "")) : [],
+        rowHeaders: Array.isArray(s?.rowHeaders) ? s.rowHeaders.map(x => String(x ?? "")) : [],
+        formats: s?.formats && typeof s.formats === "object" ? JSON.parse(JSON.stringify(s.formats)) : {},
+        rows: rowsArr.map(r => ({ c: Array.isArray(r) ? r.map(v => String(v ?? "")) : [] }))
+      };
     });
   }
 
-  window.TableCloudSync = {
-    get auth() {
+  function decodeSheetsFromCloud(list) {
+    if (!Array.isArray(list)) return [];
+    return list.map(s => {
+      let data = [];
+      if (Array.isArray(s?.data)) {
+        data = s.data;
+      } else if (Array.isArray(s?.rows)) {
+        data = s.rows.map(r => (Array.isArray(r?.c) ? r.c.map(v => String(v ?? "")) : []));
+      }
       return {
-        get currentUser() {
-          return api()?.getUser?.() || null;
-        }
+        id: s?.id,
+        name: s?.name || "Grid 1",
+        starred: Boolean(s?.starred),
+        updatedAt: Number(s?.updatedAt || Date.now()),
+        cornerLabel: typeof s?.cornerLabel === "string" ? s.cornerLabel : "",
+        colWidths: Array.isArray(s?.colWidths) ? s.colWidths : undefined,
+        colHeaders: Array.isArray(s?.colHeaders) ? s.colHeaders : undefined,
+        rowHeaders: Array.isArray(s?.rowHeaders) ? s.rowHeaders : undefined,
+        formats: s?.formats && typeof s.formats === "object" ? s.formats : {},
+        data
       };
-    },
-    getUser: () => api()?.getUser?.() || null,
-    getSavedAccounts: () => api()?.getSavedAccounts?.() || [],
+    });
+  }
+
+  function readLocalState() {
+    const sheets = safeParse("tablehub_sheets_v2", []);
+    return {
+      sheets: Array.isArray(sheets) ? sheets : [],
+      activeSheetId: localStorage.getItem("tablehub_active_sheet_v2") || "",
+      viewMode: localStorage.getItem("tablehub_view_mode") || "editor",
+      theme: localStorage.getItem("table_hub_theme") || "dark",
+      lang: localStorage.getItem("table_hub_lang") || "en",
+      sidebarCollapsed: localStorage.getItem("tablehub_sidebar_collapsed") === "true",
+      sidebarWidth: Number(localStorage.getItem("tablehub_sidebar_width") || 260) || 260,
+      updatedAt: Number(localStorage.getItem("tablehub_state_updated_at") || 0),
+      deviceId: getDeviceId()
+    };
+  }
+
+  function mergeSheetsByTimestamp(localSheets, remoteSheets) {
+    const byId = new Map();
+    remoteSheets.forEach(s => { if (s?.id) byId.set(s.id, s); });
+    localSheets.forEach(s => {
+      if (!s?.id) return;
+      const existing = byId.get(s.id);
+      if (!existing || Number(s.updatedAt || 0) > Number(existing.updatedAt || 0)) {
+        byId.set(s.id, s);
+      }
+    });
+    return Array.from(byId.values()).sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+  }
+
+  function applyRemoteState(remote, forceApply = false) {
+    if (!remote || typeof remote !== "object") return false;
+    const remoteTs = Number(remote.updatedAt || 0);
+    const localTs = Number(localStorage.getItem("tablehub_state_updated_at") || 0);
+    const lastRemoteTs = Number(localStorage.getItem("tablehub_last_remote_ts") || 0);
+    const fromOther = Boolean(remote.deviceId && remote.deviceId !== getDeviceId());
+
+    if (!forceApply) {
+      if (!remoteTs) return false;
+      const newerTs = remoteTs > localTs;
+      const newFromOther = fromOther && remoteTs !== lastRemoteTs && remoteTs >= localTs;
+      if (!newerTs && !newFromOther) return false;
+    }
+
+    isApplyingRemote = true;
+    try {
+      const nextTs = Math.max(localTs, remoteTs || Date.now());
+      localStorage.setItem("tablehub_last_remote_ts", String(remoteTs || nextTs));
+      localStorage.setItem("tablehub_state_updated_at", String(nextTs));
+
+      const remoteSheetsRaw = Array.isArray(remote.sheets) ? decodeSheetsFromCloud(remote.sheets) : [];
+      localStorage.setItem("tablehub_sheets_v2", JSON.stringify(remoteSheetsRaw));
+
+      if (remote.activeSheetId !== undefined) {
+        if (remote.activeSheetId) localStorage.setItem("tablehub_active_sheet_v2", String(remote.activeSheetId));
+        else localStorage.removeItem("tablehub_active_sheet_v2");
+      }
+      if (remote.viewMode) localStorage.setItem("tablehub_view_mode", String(remote.viewMode));
+      if (remote.theme) localStorage.setItem("table_hub_theme", String(remote.theme));
+      if (remote.lang) localStorage.setItem("table_hub_lang", String(remote.lang));
+      if (typeof remote.sidebarCollapsed === "boolean") {
+        localStorage.setItem("tablehub_sidebar_collapsed", String(remote.sidebarCollapsed));
+      }
+      if (Number.isFinite(Number(remote.sidebarWidth)) && Number(remote.sidebarWidth) >= 248) {
+        localStorage.setItem("tablehub_sidebar_width", String(Number(remote.sidebarWidth)));
+      }
+      window.dispatchEvent(new CustomEvent("tablehub:cloud-updated", { detail: remote }));
+      return true;
+    } finally {
+      isApplyingRemote = false;
+    }
+  }
+
+  async function pushStateNow() {
+    if (!currentUser || isApplyingRemote) return;
+    const now = Date.now();
+    localStorage.setItem("tablehub_state_updated_at", String(now));
+    const local = readLocalState();
+    const payload = {
+      sheets: encodeSheetsForCloud(local.sheets),
+      activeSheetId: local.activeSheetId,
+      viewMode: local.viewMode,
+      theme: local.theme,
+      lang: local.lang,
+      sidebarCollapsed: local.sidebarCollapsed,
+      sidebarWidth: local.sidebarWidth,
+      updatedAt: now,
+      deviceId: local.deviceId,
+      serverTime: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    try {
+      await tableDocRef(currentUser.uid).set(payload, { merge: true });
+      window.dispatchEvent(new CustomEvent("tablehub:sync-status", { detail: { connected: true, user: currentUser } }));
+    } catch (err) {
+      console.warn("Codev Grid cloud sync write failed:", err);
+      window.dispatchEvent(new CustomEvent("tablehub:sync-status", { detail: { connected: false, user: currentUser, error: err } }));
+    }
+  }
+
+  function schedulePush(delay = 120) {
+    if (!currentUser || isApplyingRemote) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(pushStateNow, delay);
+  }
+
+  async function startWatch(uid) {
+    if (watchUnsub) {
+      try { watchUnsub(); } catch {}
+      watchUnsub = null;
+    }
+
+    // Initial server-first pull & merge on sign-in / reload
+    try {
+      const initialSnap = await tableDocRef(uid).get({ source: "server" });
+      if (initialSnap.exists) {
+        const data = initialSnap.data() || {};
+        const remoteSheets = decodeSheetsFromCloud(data.sheets);
+        const local = readLocalState();
+        if (!local.updatedAt && remoteSheets.length) {
+          applyRemoteState(data, true);
+        } else if (local.sheets.length && remoteSheets.length && local.updatedAt > Number(data.updatedAt || 0)) {
+          const merged = mergeSheetsByTimestamp(local.sheets, remoteSheets);
+          localStorage.setItem("tablehub_sheets_v2", JSON.stringify(merged));
+          window.dispatchEvent(new CustomEvent("tablehub:cloud-updated", { detail: data }));
+          await pushStateNow();
+        } else if (Number(data.updatedAt || 0) >= local.updatedAt) {
+          applyRemoteState(data, local.sheets.length === 0);
+        } else if (local.updatedAt > Number(data.updatedAt || 0)) {
+          await pushStateNow();
+        }
+      } else {
+        const local = readLocalState();
+        if (local.updatedAt > 0 || local.sheets.length > 0) {
+          await pushStateNow();
+        }
+      }
+    } catch {}
+
+    watchUnsub = tableDocRef(uid).onSnapshot(
+      snap => {
+        if (snap.exists) {
+          const data = snap.data() || {};
+          if (!snap.metadata.hasPendingWrites) {
+            const applied = applyRemoteState(data, false);
+            if (!applied) {
+              const localTs = Number(localStorage.getItem("tablehub_state_updated_at") || 0);
+              const remoteTs = Number(data.updatedAt || 0);
+              if (localTs > remoteTs && data.deviceId !== getDeviceId()) {
+                pushStateNow();
+              }
+            }
+          }
+        }
+        window.dispatchEvent(new CustomEvent("tablehub:sync-status", { detail: { connected: !snap.metadata.fromCache, user: currentUser } }));
+      },
+      err => {
+        console.warn("Codev Grid watch error:", err);
+        watchUnsub = null;
+        window.dispatchEvent(new CustomEvent("tablehub:sync-status", { detail: { connected: false, user: currentUser, error: err } }));
+      }
+    );
+  }
+
+  auth.getRedirectResult().catch(() => {});
+
+  auth.onAuthStateChanged(user => {
+    currentUser = user || null;
+    if (watchUnsub) {
+      try { watchUnsub(); } catch {}
+      watchUnsub = null;
+    }
+    if (currentUser) startWatch(currentUser.uid);
+    window.dispatchEvent(new CustomEvent("tablehub:auth-changed", { detail: { user: currentUser } }));
+  });
+
+  window.addEventListener("online", () => {
+    if (currentUser && !watchUnsub) startWatch(currentUser.uid);
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!currentUser) return;
+    if (document.hidden) {
+      if (pushTimer) {
+        clearTimeout(pushTimer);
+        pushTimer = null;
+        pushStateNow();
+      }
+    } else if (!watchUnsub) {
+      startWatch(currentUser.uid);
+    } else {
+      tableDocRef(currentUser.uid).get({ source: "server" }).then(snap => {
+        if (snap.exists) applyRemoteState(snap.data() || {}, false);
+      }).catch(() => {});
+    }
+  });
+
+  window.TableCloudSync = {
+    auth,
+    getUser: () => currentUser,
     pushState: schedulePush,
-    pushStateNow: () => pushStateNow(true),
-    async switchAccount(uid) {
-      return await api().switchAccount(uid);
-    },
-    async signInWithGoogle(loginHint = "") {
-      return await api().signInGooglePopup(loginHint);
+    pushStateNow,
+    async signInWithGoogle() {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      try {
+        const res = await auth.signInWithPopup(provider);
+        return res.user;
+      } catch (err) {
+        if (err && err.code === "auth/popup-blocked") {
+          await auth.signInWithRedirect(provider);
+          return null;
+        }
+        throw err;
+      }
     },
     async signInWithEmail(email, password) {
-      return await api().loginEmail(email, password);
+      const res = await auth.signInWithEmailAndPassword(email, password);
+      return res.user;
     },
     async createEmailAccount(email, password, displayName) {
-      return await api().registerEmail(email, password, displayName);
+      const result = await auth.createUserWithEmailAndPassword(email, password);
+      if (displayName) await result.user.updateProfile({ displayName });
+      return result.user;
     },
     async requestPhoneVerification(phoneNumber) {
-      lastPhoneNumber = String(phoneNumber || "").trim();
-      return await api().requestPhoneOtp(lastPhoneNumber, false);
+      clearPhoneVerification();
+      const container = document.getElementById("phoneRecaptchaContainer");
+      if (!container) throw new Error("Phone verification container is missing.");
+      phoneRecaptchaVerifier = new firebase.auth.RecaptchaVerifier(container, { size: "invisible" });
+      try {
+        phoneConfirmation = await auth.signInWithPhoneNumber(phoneNumber, phoneRecaptchaVerifier);
+      } catch (err) {
+        clearPhoneVerification();
+        throw err;
+      }
     },
-    async verifyPhoneCode(code, phoneNumber) {
-      const u = await api().verifyPhoneOtp(phoneNumber || lastPhoneNumber, code);
-      lastPhoneNumber = "";
-      return u;
+    async verifyPhoneCode(code) {
+      if (!phoneConfirmation) throw new Error("Request a phone verification code first.");
+      const res = await phoneConfirmation.confirm(code);
+      clearPhoneVerification();
+      return res.user;
     },
-    cancelPhoneVerification() {
-      lastPhoneNumber = "";
-    },
+    cancelPhoneVerification: clearPhoneVerification,
     async signOut() {
-      await api().signOut();
+      await auth.signOut();
     }
   };
 })();
