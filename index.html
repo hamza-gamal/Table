@@ -606,5 +606,10 @@
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
     <script src="firebase-table.js?v=7.0"></script>
     <script src="script.js?v=7.3"></script>
+    <script>
+      if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(function () {});
+      }
+    </script>
   </body>
 </html>
