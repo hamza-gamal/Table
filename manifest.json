@@ -1,0 +1,23 @@
+{
+  "name": "Codev Grid",
+  "short_name": "Codev Grid",
+  "description": "Smart interactive data grids with formulas, Codev AI copilot, and real-time sync.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "images/logo.svg?v=7",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "images/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

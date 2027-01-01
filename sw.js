@@ -1,9 +1,9 @@
-const CACHE_NAME = "codev-grid-v1";
+const CACHE_NAME = "codev-grid-v3";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=7.5",
-  "./script.js?v=7.3",
+  "./style.css?v=7.6",
+  "./script.js?v=7.4",
   "./firebase-table.js?v=7.0",
   "./images/logo.svg?v=7",
   "./images/codev-brand.png",

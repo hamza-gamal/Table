@@ -32,12 +32,13 @@
 
     <link rel="icon" href="images/logo.svg?v=7" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="images/logo.png" />
-    <meta name="theme-color" content="#e11d48" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#000000" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <link rel="stylesheet" href="style.css?v=7.5" />
+    <link rel="stylesheet" href="style.css?v=7.6" />
   </head>
   <body class="splash-active" data-theme="dark">
     <!-- Splash Screen (unified with Codev Note) -->
@@ -53,11 +54,26 @@
       </div>
     </div>
     <script>
-      setTimeout(function () {
-        var s = document.getElementById("appSplash");
-        if (s) s.classList.add("hide");
-        document.body.classList.remove("splash-active");
-      }, 1050);
+      try {
+        if (localStorage.getItem("codev_splash_seen_grid") === "1") {
+          var gs = document.getElementById("appSplash");
+          if (gs) gs.style.display = "none";
+          document.body.classList.remove("splash-active");
+        } else {
+          localStorage.setItem("codev_splash_seen_grid", "1");
+          setTimeout(function () {
+            var s = document.getElementById("appSplash");
+            if (s) s.classList.add("hide");
+            document.body.classList.remove("splash-active");
+          }, 1050);
+        }
+      } catch {
+        setTimeout(function () {
+          var s = document.getElementById("appSplash");
+          if (s) s.classList.add("hide");
+          document.body.classList.remove("splash-active");
+        }, 1050);
+      }
     </script>
 
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -297,6 +313,10 @@
                   </div>
                 </div>
               </div>
+              <button type="button" class="tb-icon-btn grid-ai-toggle-btn" id="gridAiToggleBtn" title="Codev AI" data-i18n-title="aiBtnTitle">
+                <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                <span>AI</span>
+              </button>
             </div>
 
             <div class="nav-right-group">
@@ -314,14 +334,42 @@
             </div>
           </header>
 
-          <!-- Grid Viewport -->
-          <div class="grid-viewport" id="gridViewport">
-            <div class="sheet-card-frame">
-              <table class="sheet-table" id="sheetTable">
-                <thead id="sheetThead"></thead>
-                <tbody id="sheetTbody"></tbody>
-              </table>
+          <div class="editor-workspace-row">
+            <!-- Grid Viewport -->
+            <div class="grid-viewport" id="gridViewport">
+              <div class="sheet-card-frame">
+                <table class="sheet-table" id="sheetTable">
+                  <thead id="sheetThead"></thead>
+                  <tbody id="sheetTbody"></tbody>
+                </table>
+              </div>
             </div>
+
+            <!-- Codev AI Sheets Copilot Drawer -->
+            <aside class="grid-ai-sidebar" id="gridAiSidebar" hidden>
+              <div class="grid-ai-header">
+                <span class="grid-ai-brand"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Codev AI</span>
+                <button type="button" class="icon-btn" id="gridAiCloseBtn" aria-label="Close Codev AI"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+              <div class="grid-ai-messages" id="gridAiMessages">
+                <div class="grid-ai-welcome" id="gridAiWelcome">
+                  <strong data-i18n="aiWelcomeTitle">Ask Codev AI to build or edit tables</strong>
+                  <p data-i18n="aiWelcomeDesc">Describe any table, tracker, schedule, budget, or formula and apply it directly to your grid.</p>
+                </div>
+              </div>
+              <div class="grid-ai-chips" id="gridAiChips">
+                <button type="button" class="grid-ai-chip" data-ai-preset="tasks" data-i18n="aiPresetTasks">Project Tasks</button>
+                <button type="button" class="grid-ai-chip" data-ai-preset="budget" data-i18n="aiPresetBudget">Monthly Budget</button>
+                <button type="button" class="grid-ai-chip" data-ai-preset="schedule" data-i18n="aiPresetSchedule">Study Schedule</button>
+                <button type="button" class="grid-ai-chip" data-ai-preset="totals" data-i18n="aiPresetTotals">+ SUM Totals</button>
+              </div>
+              <form class="grid-ai-composer" id="gridAiForm">
+                <textarea id="gridAiInput" rows="2" placeholder="e.g. Build a project task board with status & priority..." data-i18n-placeholder="aiPromptPlaceholder"></textarea>
+                <button type="submit" class="grid-ai-send-btn" id="gridAiSendBtn" title="Generate">
+                  <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+                </button>
+              </form>
+            </aside>
           </div>
         </section>
       </main>
@@ -605,7 +653,7 @@
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
     <script src="firebase-table.js?v=7.0"></script>
-    <script src="script.js?v=7.3"></script>
+    <script src="script.js?v=7.4"></script>
     <script>
       if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
         navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(function () {});

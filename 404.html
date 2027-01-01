@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Codev Grid</title>
+  <script>
+    (function () {
+      try {
+        sessionStorage.setItem("codev_table_spa_redirect", location.pathname + location.search + location.hash);
+      } catch (e) {}
+      var parts = location.pathname.split("/").filter(Boolean);
+      var base = (location.hostname.indexOf("github.io") !== -1 && parts.length > 0) ? "/" + parts[0] + "/" : "/";
+      location.replace(base);
+    })();
+  </script>
+</head>
+<body></body>
+</html>

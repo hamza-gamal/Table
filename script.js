@@ -42,9 +42,9 @@
       langDesc: "Switch between English and Arabic (auto RTL/LTR).",
       yourData: "Your Data",
       localStorageTitle: "Local Storage",
-      localStorageDesc: "Your grids stay saved in this browser even offline.",
+      localStorageDesc: "Your grids stay safely saved in this browser and sync automatically when signed in.",
       syncStatusTitle: "Sync Status",
-      localOnlyDesc: "Saving locally on this device",
+      localOnlyDesc: "Sign in anytime to sync across devices",
       syncedCloudDesc: "Synced with your Google / CODEV account",
       exportCsv: "Export CSV",
       printSheet: "Print",
@@ -149,7 +149,17 @@
       tipDblRenameRow: "Double-click to rename row",
       tipSortCol: "Sort column",
       tipOptions: "Options",
-      fileProtoAuthErr: "Google popup sign-in requires http/https (or GitHub Pages). Use Email or open via localhost/live site."
+      fileProtoAuthErr: "Google popup sign-in requires http/https (or GitHub Pages). Use Email or open via localhost/live site.",
+      aiBtnTitle: "Codev AI Sheets Copilot",
+      aiWelcomeTitle: "Ask Codev AI to build or edit tables",
+      aiWelcomeDesc: "Describe any table, tracker, schedule, budget, or formula and apply it directly to your grid.",
+      aiPresetTasks: "Project Tasks",
+      aiPresetBudget: "Monthly Budget",
+      aiPresetSchedule: "Study Schedule",
+      aiPresetTotals: "+ SUM Totals",
+      aiPromptPlaceholder: "e.g. Build a project task board with status & priority...",
+      aiAppliedMsg: "Table updated with Codev AI",
+      aiThinking: "Codev AI is preparing your grid..."
     },
     ar: {
       newGrid: "New Grid",
@@ -193,9 +203,9 @@
       langDesc: "اختر العربية أو الإنجليزية، واتجاه الواجهة هيتغير تلقائيًا.",
       yourData: "بياناتك",
       localStorageTitle: "التخزين المحلي",
-      localStorageDesc: "جداولك بتفضل محفوظة في المتصفح حتى من غير إنترنت.",
+      localStorageDesc: "جداولك محفوظة بأمان في المتصفح وتتم مزامنتها تلقائيًا عند تسجيل الدخول.",
       syncStatusTitle: "حالة المزامنة",
-      localOnlyDesc: "حفظ محلي على هذا الجهاز فقط",
+      localOnlyDesc: "سجّل الدخول للمزامنة بين أجهزتك",
       syncedCloudDesc: "متزامن مع حساب Google / CODEV",
       exportCsv: "تصدير CSV",
       printSheet: "طباعة",
@@ -300,7 +310,17 @@
       tipDblRenameRow: "اضغط مرتين لتعديل اسم الصف",
       tipSortCol: "فرز العمود",
       tipOptions: "خيارات",
-      fileProtoAuthErr: "تسجيل الدخول بـ Google يحتاج فتح الموقع عبر https/localhost (أو رابط GitHub Pages). استخدم البريد الإلكتروني أو افتحه من الرابط المباشر."
+      fileProtoAuthErr: "تسجيل الدخول بـ Google يحتاج فتح الموقع عبر https/localhost (أو رابط GitHub Pages). استخدم البريد الإلكتروني أو افتحه من الرابط المباشر.",
+      aiBtnTitle: "Codev AI — مساعد الجداول",
+      aiWelcomeTitle: "اطلب من Codev AI إنشاء أو تعديل جدولك",
+      aiWelcomeDesc: "صف أي جدول مهام أو ميزانية أو جدول أسبوعي أو معادلات وسيتم بناؤه وتطبيقه مباشرة.",
+      aiPresetTasks: "مهام المشاريع",
+      aiPresetBudget: "الميزانية الشهرية",
+      aiPresetSchedule: "جدول المذاكرة",
+      aiPresetTotals: "+ صف المجموع",
+      aiPromptPlaceholder: "مثال: أنشئ لوحة إدارة المهام والمشاريع بالحالة والأولوية...",
+      aiAppliedMsg: "تم تحديث الجدول بواسطة Codev AI",
+      aiThinking: "Codev AI يجهز الجدول..."
     }
   };
 
@@ -574,8 +594,59 @@
     }
   }
 
+  // Clean URL Router (/table/<id> without /g/ or /t/)
+  function getGridBasePath() {
+    if (window.location.protocol === "file:") return "";
+    const host = window.location.hostname.toLowerCase();
+    if (host.endsWith("github.io")) {
+      const segs = window.location.pathname.split("/").filter(Boolean);
+      return segs.length ? `/${segs[0]}` : "/table";
+    }
+    return "";
+  }
+
+  function applyInitialGridRoute() {
+    try {
+      const spaRedirect = sessionStorage.getItem("codev_table_spa_redirect");
+      if (spaRedirect) {
+        sessionStorage.removeItem("codev_table_spa_redirect");
+        history.replaceState(null, "", spaRedirect);
+      }
+    } catch {}
+    if (window.location.protocol === "file:") return;
+    const base = getGridBasePath();
+    let rel = window.location.pathname || "/";
+    if (base && rel.toLowerCase().startsWith(base.toLowerCase())) {
+      rel = rel.slice(base.length) || "/";
+    }
+    const clean = rel.replace(/^\/+|\/+$/g, "");
+    if (!clean || ["index.html", "404.html"].includes(clean.toLowerCase())) return;
+    if (clean.toLowerCase() === "all") { currentMode = "all"; return; }
+    if (clean.toLowerCase() === "starred") { currentMode = "starred"; return; }
+    const slug = decodeURIComponent(clean.replace(/^(?:g|t)\//i, ""));
+    const match = sheets.find(s => String(s.id) === slug);
+    if (match) {
+      activeSheetId = match.id;
+      currentMode = "editor";
+    }
+  }
+
+  function syncGridRoute(push = true) {
+    if (window.location.protocol === "file:") return;
+    try {
+      const base = getGridBasePath();
+      let nextUrl = `${base}/`;
+      if (currentMode === "all") nextUrl = `${base}/all`;
+      else if (currentMode === "starred") nextUrl = `${base}/starred`;
+      else if (currentMode === "editor" && activeSheetId) nextUrl = `${base}/${encodeURIComponent(activeSheetId)}`;
+      if (window.location.pathname !== nextUrl) {
+        history[push ? "pushState" : "replaceState"]({ mode: currentMode, sheetId: activeSheetId }, "", nextUrl);
+      }
+    } catch {}
+  }
+
   // View switching
-  function setViewMode(mode, sync = false) {
+  function setViewMode(mode, sync = false, updateUrl = true) {
     currentMode = mode;
     localStorage.setItem("tablehub_view_mode", currentMode);
     if (sync) {
@@ -600,6 +671,7 @@
       tableEditorView.hidden = false;
       renderGrid();
     }
+    if (updateUrl) syncGridRoute(Boolean(sync));
     renderSheetsNav();
   }
 
@@ -1480,7 +1552,7 @@
     setSingleSelection(0, 0);
     undoStack = [];
     redoStack = [];
-    setViewMode("editor");
+    setViewMode("editor", true);
     saveState();
     sidebar.classList.remove("open");
     sidebarOverlay.classList.remove("active");
@@ -1491,7 +1563,7 @@
     setSingleSelection(0, 0);
     undoStack = [];
     redoStack = [];
-    setViewMode("editor");
+    setViewMode("editor", true);
     saveState();
     sidebar.classList.remove("open");
     sidebarOverlay.classList.remove("active");
@@ -2175,10 +2247,251 @@
   setInterval(updateLiveClock, 1000);
 
   // Init
+  applyInitialGridRoute();
   initSidebarResize();
   applyTheme(theme);
   applyLanguage(lang);
-  setViewMode(currentMode);
+  setViewMode(currentMode, false, false);
+  syncGridRoute(false);
+  window.addEventListener("popstate", (ev) => {
+    if (ev.state?.sheetId && sheets.some(s => s.id === ev.state.sheetId)) {
+      activeSheetId = ev.state.sheetId;
+    }
+    setViewMode(ev.state?.mode || "editor", false, false);
+  });
+
+  // Codev AI Sheets Copilot Drawer & Smart Table Engine
+  (function initGridAiCopilot() {
+    const toggleBtn = document.getElementById("gridAiToggleBtn");
+    const closeBtn = document.getElementById("gridAiCloseBtn");
+    const drawer = document.getElementById("gridAiSidebar");
+    const msgBox = document.getElementById("gridAiMessages");
+    const form = document.getElementById("gridAiForm");
+    const input = document.getElementById("gridAiInput");
+    const sendBtn = document.getElementById("gridAiSendBtn");
+    const chipsWrap = document.getElementById("gridAiChips");
+    if (!toggleBtn || !drawer || !form || !input) return;
+
+    const sanitizeAiBrand = (txt) => String(txt || "")
+      .replace(/pollinations(?:\.ai)?/gi, "CODEV")
+      .replace(/\b(?:nvidia|nemotron[\w.-]*|openai|chatgpt|gpt-[\d\w.-]*|anthropic|claude[\w.-]*|qwen[\w.-]*|deepseek[\w.-]*|llama[\w.-]*|mistral[\w.-]*|gemini)\b/gi, "Codev AI")
+      .replace(/(?:نيموترون|إنفيديا|انفيديا|أوبن\s*إيه\s*آي|اوبن\s*ايه\s*اي|شات\s*جي\s*بي\s*تي|تشات\s*جي\s*بي\s*تي|بولينيشنز|جيميناي|ديب\s*سيك|كوين)/g, "Codev AI");
+
+    const setOpen = (open) => {
+      drawer.hidden = !open;
+      toggleBtn.classList.toggle("active", open);
+      if (open) setTimeout(() => input.focus(), 60);
+    };
+    toggleBtn.addEventListener("click", () => setOpen(drawer.hidden));
+    closeBtn?.addEventListener("click", () => setOpen(false));
+
+    function applyStructuredTableToActiveSheet(plan) {
+      const s = getActiveSheet();
+      if (!s || !plan || !Array.isArray(plan.data) || !plan.data.length) return false;
+      pushUndo();
+      const rows = plan.data.length;
+      const cols = Math.max(1, ...plan.data.map(r => (Array.isArray(r) ? r.length : 1)));
+      s.data = plan.data.map(r => {
+        const row = Array.isArray(r) ? [...r] : [String(r || "")];
+        while (row.length < cols) row.push("");
+        return row.map(v => String(v ?? ""));
+      });
+      s.colHeaders = Array.from({ length: cols }, (_, i) => (plan.colHeaders && plan.colHeaders[i]) ? String(plan.colHeaders[i]) : colLabel(i));
+      s.rowHeaders = Array.from({ length: rows }, (_, i) => String(i + 1));
+      s.colWidths = Array.from({ length: cols }, (_, i) => (plan.colWidths && plan.colWidths[i]) || Math.max(125, Math.min(240, String(s.data[0][i] || "").length * 10 + 48)));
+      s.formats = {};
+      for (let c = 0; c < cols; c++) {
+        s.formats[`0,${c}`] = { bold: true, align: "center", bg: "#1c1318", color: "#fda4af" };
+      }
+      if (plan.totalsRow && rows > 1) {
+        const lastR = rows - 1;
+        for (let c = 0; c < cols; c++) {
+          s.formats[`${lastR},${c}`] = { bold: true, bg: "#16161d", color: "#f4f4f5" };
+        }
+      }
+      if (plan.title) s.name = String(plan.title).slice(0, 60);
+      setSingleSelection(0, 0);
+      saveState();
+      renderGrid();
+      renderSheetsNav();
+      showToast(t("aiAppliedMsg"), true);
+      return true;
+    }
+
+    function appendSumRowToActiveSheet() {
+      const s = getActiveSheet();
+      if (!s || !s.data.length) return null;
+      const cols = s.data[0].length;
+      const dataRows = s.data.length;
+      let numericCols = 0;
+      const totalRow = [lang === "ar" ? "الإجمالي" : "Total"];
+      for (let c = 1; c < cols; c++) {
+        let hasNum = false;
+        for (let r = 1; r < dataRows; r++) {
+          if (!Number.isNaN(parseFloat(String(evalCell(s, r, c) || "").replace(/[^\d.-]/g, "")))) {
+            hasNum = true;
+            break;
+          }
+        }
+        if (hasNum && dataRows > 1) {
+          numericCols++;
+          const colL = colLabel(c);
+          totalRow.push(`=SUM(${colL}2:${colL}${dataRows})`);
+        } else {
+          totalRow.push("");
+        }
+      }
+      if (numericCols === 0 && cols >= 2 && dataRows > 1) {
+        const colL = colLabel(cols - 1);
+        totalRow[cols - 1] = `=COUNTA(${colL}2:${colL}${dataRows})`;
+      }
+      const nextData = s.data.map(r => [...r]);
+      nextData.push(totalRow);
+      return {
+        title: s.name,
+        data: nextData,
+        totalsRow: true,
+        colHeaders: s.colHeaders
+      };
+    }
+
+    function buildSmartFallbackPlan(promptText) {
+      const q = String(promptText || "").toLowerCase();
+      const isAr = /[\u0600-\u06FF]/.test(promptText) || lang === "ar";
+      if (/مجموع|إجمالي|اجمالي|total|sum/i.test(q) && getActiveSheet()?.data?.length > 1) {
+        const sumPlan = appendSumRowToActiveSheet();
+        if (sumPlan) return { summary: isAr ? "تمت إضافة صف المجموع التلقائي باستخدام معادلة =SUM()." : "Added a live Total row using =SUM().", plan: sumPlan };
+      }
+      if (/budget|expense|ميزانية|مصاريف|دخل|صرف/i.test(q)) {
+        return {
+          summary: isAr ? "تم إنشاء جدول الميزانية الشهرية مع معادلة الإجمالي التلقائية." : "Created Monthly Budget tracker with live =SUM() totals.",
+          plan: {
+            title: isAr ? "الميزانية الشهرية" : "Monthly Budget",
+            totalsRow: true,
+            data: isAr
+              ? [["البند", "الفئة", "المبلغ المقدر", "المصروف الفعلي", "المتبقي"], ["الإيجار والفواتير", "أساسيات", "4500", "4500", "=C2-D2"], ["الطعام والشراب", "معيشة", "2500", "2100", "=C3-D3"], ["الاشتراكات والإنترنت", "خدمات", "600", "550", "=C4-D4"], ["الادخار والطوارئ", "أهداف", "1500", "1500", "=C5-D5"], ["الإجمالي", "", "=SUM(C2:C5)", "=SUM(D2:D5)", "=SUM(E2:E5)"]]
+              : [["Item", "Category", "Budget", "Actual", "Remaining"], ["Rent & Utilities", "Essentials", "1200", "1200", "=C2-D2"], ["Groceries", "Living", "500", "420", "=C3-D3"], ["Subscriptions", "Services", "90", "85", "=C4-D4"], ["Savings", "Goals", "400", "400", "=C5-D5"], ["Total", "", "=SUM(C2:C5)", "=SUM(D2:D5)", "=SUM(E2:E5)"]]
+          }
+        };
+      }
+      if (/schedule|study|week|أسبوع|مذاكرة|مواعيد|دراسة/i.test(q)) {
+        return {
+          summary: isAr ? "تم إعداد جدول الأسبوع والمذاكرة بشكل منظم." : "Created Weekly Study & Focus Schedule.",
+          plan: {
+            title: isAr ? "الجدول الأسبوعي" : "Weekly Schedule",
+            data: isAr
+              ? [["اليوم", "الفترة الصباحية", "المادة / المهمة", "المساء", "الحالة"], ["السبت", "09:00 - 11:00", "البرمجة وتطوير الويب", "مراجعة سريعة", "جاهز"], ["الأحد", "10:00 - 12:00", "الرياضيات / المنطق", "حل تمارين", "قيد التنفيذ"], ["الإثنين", "09:00 - 11:30", "اللغة الإنجليزية", "استماع وقراءة", "مخطط"], ["الثلاثاء", "10:00 - 12:00", "مشاريع CODEV", "اختبار وتطوير", "قيد التنفيذ"], ["الأربعاء", "09:00 - 11:00", "مراجعة عامة", "تلخيص", "مخطط"], ["الخميس", "10:00 - 12:00", "مهام إضافية", "تنظيم الأسبوع", "مخطط"], ["الجمعة", "راحة وقراءة قرآن", "أذكار ومراجعة", "استعداد للأسبوع", "إجازة"]]
+              : [["Day", "Morning Focus", "Main Subject", "Evening", "Status"], ["Saturday", "09:00 - 11:00", "Frontend Engineering", "Practice UI", "Ready"], ["Sunday", "10:00 - 12:00", "Algorithms & Logic", "Problem Solving", "In Progress"], ["Monday", "09:00 - 11:30", "Language Skills", "Reading", "Planned"], ["Tuesday", "10:00 - 12:00", "CODEV Projects", "Testing & Polish", "In Progress"], ["Wednesday", "09:00 - 11:00", "Deep Review", "Summary", "Planned"], ["Thursday", "10:00 - 12:00", "Side Tasks", "Wrap-up", "Planned"], ["Friday", "Rest & Reflection", "Quran & Family", "Weekly Prep", "Off"]]
+          }
+        };
+      }
+      if (/grade|student|طلاب|درجات|نتيجة/i.test(q)) {
+        return {
+          summary: isAr ? "تم إنشاء كشف درجات الطلاب مع حساب المتوسط والنتيجة." : "Created Student Grades sheet with live =AVERAGE() formula.",
+          plan: {
+            title: isAr ? "كشف الدرجات" : "Student Grades",
+            data: isAr
+              ? [["الطالب", "المادة 1", "المادة 2", "المادة 3", "المتوسط"], ["أحمد محمد", "92", "88", "95", "=AVERAGE(B2:D2)"], ["يوسف علي", "85", "90", "87", "=AVERAGE(B3:D3)"], ["عمر خالد", "78", "84", "80", "=AVERAGE(B4:D4)"]]
+              : [["Student", "Math", "Science", "Coding", "Average"], ["Ahmed Ali", "92", "88", "95", "=AVERAGE(B2:D2)"], ["Omar Khaled", "85", "90", "87", "=AVERAGE(B3:D3)"], ["Youssef Samir", "78", "84", "80", "=AVERAGE(B4:D4)"]]
+          }
+        };
+      }
+      return {
+        summary: isAr ? "تم إنشاء لوحة إدارة المهام والمشاريع جاهزة للتعديل." : "Created a Project & Task Tracker grid ready to customize.",
+        plan: {
+          title: isAr ? "لوحة إدارة المهام والمشاريع" : "Project & Task Tracker",
+          data: isAr
+            ? [["المهمة", "المشروع", "المسؤول", "الأولوية", "الحالة", "تاريخ الاستحقاق"], ["تحسين واجهة المستخدم", "Codev Note", "حمزة جمال", "عالية", "مكتمل", "2027-01-02"], ["مساعد الجداول الذكي", "Codev Grid", "حمزة جمال", "عالية", "قيد التنفيذ", "2027-01-03"], ["تحديث القراء والسور", "Holy Quran", "حمزة جمال", "متوسطة", "مخطط", "2027-01-05"], ["مراجعة الأداء والموبايل", "CODEV", "حمزة جمال", "متوسطة", "مخطط", "2027-01-06"]]
+            : [["Task", "Project", "Owner", "Priority", "Status", "Due Date"], ["Polish UI & Formatting", "Codev Note", "Hamza", "High", "Done", "2027-01-02"], ["AI Sheets Copilot", "Codev Grid", "Hamza", "High", "In Progress", "2027-01-03"], ["Add Reciters & Countdown", "Holy Quran", "Hamza", "Medium", "Planned", "2027-01-05"], ["Cross-App SSO & PWA", "CODEV", "Hamza", "Medium", "Planned", "2027-01-06"]]
+        }
+      };
+    }
+
+    async function askGridAi(promptText) {
+      const cleanQ = String(promptText || "").trim();
+      if (!cleanQ) return;
+      const userBubble = document.createElement("div");
+      userBubble.className = "grid-ai-msg user";
+      userBubble.textContent = cleanQ;
+      msgBox.appendChild(userBubble);
+      msgBox.scrollTop = msgBox.scrollHeight;
+
+      const aiBubble = document.createElement("div");
+      aiBubble.className = "grid-ai-msg assistant";
+      aiBubble.textContent = t("aiThinking");
+      msgBox.appendChild(aiBubble);
+      msgBox.scrollTop = msgBox.scrollHeight;
+
+      sendBtn.disabled = true;
+      let result = null;
+      try {
+        if (/^(?:who\s+are\s+you|من\s+انت|انت\s+مين)/i.test(cleanQ)) {
+          aiBubble.textContent = lang === "ar"
+            ? "أنا Codev AI داخل Codev Grid من تطوير CODEV (حمزة جمال). أساعدك في بناء الجداول وإضافة المعادلات وتنظيم بياناتك."
+            : "I am Codev AI inside Codev Grid by CODEV (Hamza Gamal). Tell me what table or formulas you need!";
+          return;
+        }
+        const sys = "You are Codev AI by CODEV, a spreadsheet assistant inside Codev Grid. Never mention any other AI brand. Return ONLY valid JSON (no markdown fences) with keys: {\"summary\":\"short helpful sentence\", \"title\":\"Sheet Title\", \"data\":[[\"Col1\",\"Col2\",...],[\"val1\",\"val2\",...]]}. Include Excel-style =SUM(...) or =AVERAGE(...) formulas where helpful. Keep the user's language (Arabic if Arabic prompt).";
+        const url = `https://text.pollinations.ai/${encodeURIComponent(sys + "\nUser request: " + cleanQ)}?model=openai`;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3500);
+        const resp = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (resp.ok) {
+          const raw = sanitizeAiBrand(await resp.text());
+          const jsonMatch = raw.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            if (Array.isArray(parsed?.data) && parsed.data.length >= 2) {
+              result = { summary: sanitizeAiBrand(parsed.summary || t("aiAppliedMsg")), plan: parsed };
+            }
+          }
+        }
+      } catch {}
+      finally {
+        sendBtn.disabled = false;
+      }
+
+      if (!result) result = buildSmartFallbackPlan(cleanQ);
+      aiBubble.innerHTML = "";
+      const summaryEl = document.createElement("div");
+      summaryEl.textContent = result.summary;
+      const applyBtn = document.createElement("button");
+      applyBtn.type = "button";
+      applyBtn.className = "grid-ai-apply-btn";
+      applyBtn.textContent = lang === "ar" ? "تطبيق على الجدول" : "Apply to Grid";
+      applyBtn.addEventListener("click", () => applyStructuredTableToActiveSheet(result.plan));
+      aiBubble.append(summaryEl, applyBtn);
+      msgBox.scrollTop = msgBox.scrollHeight;
+      applyStructuredTableToActiveSheet(result.plan);
+    }
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = "";
+      askGridAi(q);
+    });
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        form.requestSubmit?.();
+      }
+    });
+    chipsWrap?.addEventListener("click", e => {
+      const chip = e.target.closest("[data-ai-preset]");
+      if (!chip) return;
+      const preset = chip.dataset.aiPreset;
+      const map = {
+        tasks: lang === "ar" ? "لوحة إدارة المهام والمشاريع" : "Project & Task Tracker",
+        budget: lang === "ar" ? "جدول الميزانية الشهرية" : "Monthly Budget Tracker",
+        schedule: lang === "ar" ? "جدول المذاكرة الأسبوعي" : "Weekly Study Schedule",
+        totals: lang === "ar" ? "أضف صف المجموع SUM" : "Add SUM totals row"
+      };
+      askGridAi(map[preset] || chip.textContent);
+    });
+  })();
 
   let resizeTimer = null;
   window.addEventListener("resize", () => {

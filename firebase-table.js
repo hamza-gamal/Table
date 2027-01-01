@@ -270,12 +270,73 @@
 
   auth.onAuthStateChanged(user => {
     currentUser = user || null;
+    if (currentUser && currentUser.uid) {
+      try {
+        localStorage.setItem("codev_sso_profile", JSON.stringify({
+          uid: currentUser.uid, email: currentUser.email || "", displayName: currentUser.displayName || "", photoURL: currentUser.photoURL || "", updatedAt: Date.now()
+        }));
+      } catch {}
+    }
     if (watchUnsub) {
       try { watchUnsub(); } catch {}
       watchUnsub = null;
     }
     if (currentUser) startWatch(currentUser.uid);
+    renderTableSsoPrompt(currentUser);
     window.dispatchEvent(new CustomEvent("tablehub:auth-changed", { detail: { user: currentUser } }));
+  });
+
+  function renderTableSsoPrompt(user) {
+    const existing = document.getElementById("codevMetaSsoBar");
+    if (user) { existing?.remove(); return; }
+    if (existing) return;
+    let sso = null;
+    try { sso = JSON.parse(localStorage.getItem("codev_sso_profile") || "null"); } catch {}
+    if (!sso || !sso.uid || localStorage.getItem("codev_sso_dismissed_grid") === sso.uid) return;
+    const isAr = (document.documentElement.lang || localStorage.getItem("table_hub_lang")) === "ar";
+    const name = sso.displayName || (sso.email ? sso.email.split("@")[0] : "CODEV User");
+    const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+    const bar = document.createElement("div");
+    bar.id = "codevMetaSsoBar";
+    bar.style.cssText = "position:fixed;bottom:16px;right:16px;z-index:9500;max-width:340px;background:#13141b;color:#f4f4f5;border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,0.55);display:flex;align-items:center;gap:10px;font-family:inherit;font-size:13px;";
+    bar.innerHTML = `<div style="width:36px;height:36px;border-radius:50%;background:#e11d48;color:#fff;display:grid;place-items:center;font-weight:700;flex-shrink:0;overflow:hidden;">${sso.photoURL ? `<img src="${esc(sso.photoURL)}" alt="" style="width:100%;height:100%;object-fit:cover;">` : esc(name.charAt(0).toUpperCase())}</div><div style="min-width:0;flex:1;"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(isAr ? "المتابعة باسم " + name : "Continue as " + name)}</div><div style="font-size:11.5px;color:#9ca3af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(sso.email || "")}</div></div><button type="button" data-sso-go style="border:0;background:#e11d48;color:#fff;font-weight:700;font-size:12px;padding:7px 11px;border-radius:9px;cursor:pointer;flex-shrink:0;">${isAr ? "متابعة" : "Continue"}</button><button type="button" data-sso-no aria-label="Dismiss" style="border:0;background:transparent;color:#9ca3af;font-size:15px;padding:4px 6px;cursor:pointer;flex-shrink:0;">×</button>`;
+    bar.querySelector("[data-sso-go]")?.addEventListener("click", () => {
+      bar.remove();
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account", ...(sso.email ? { login_hint: sso.email } : {}) });
+      auth.signInWithPopup(provider).catch(() => {});
+    });
+    bar.querySelector("[data-sso-no]")?.addEventListener("click", () => {
+      try { localStorage.setItem("codev_sso_dismissed_grid", sso.uid); } catch {}
+      bar.remove();
+    });
+    document.body?.appendChild(bar);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => { if (!auth.currentUser) renderTableSsoPrompt(null); });
+  } else if (!auth.currentUser) {
+    renderTableSsoPrompt(null);
+  }
+
+  let deferredInstall = null;
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredInstall = e;
+    if (window.matchMedia?.("(display-mode: standalone)")?.matches || document.getElementById("codevPwaPill")) return;
+    const isAr = (document.documentElement.lang || localStorage.getItem("table_hub_lang")) === "ar";
+    const pill = document.createElement("button");
+    pill.id = "codevPwaPill";
+    pill.type = "button";
+    pill.style.cssText = "position:fixed;bottom:16px;left:16px;z-index:9400;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(225,29,72,0.45);background:#13141b;color:#f4f4f5;border-radius:999px;padding:9px 15px;font:600 12.5px inherit;cursor:pointer;box-shadow:0 12px 28px rgba(0,0,0,0.48);";
+    pill.innerHTML = `<i class="fa-solid fa-download" style="color:#fb7185;"></i><span>${isAr ? "تثبيت التطبيق" : "Install App"}</span>`;
+    pill.addEventListener("click", async () => {
+      if (!deferredInstall) return;
+      deferredInstall.prompt();
+      try { await deferredInstall.userChoice; } catch {}
+      deferredInstall = null;
+      pill.remove();
+    });
+    document.body?.appendChild(pill);
   });
 
   window.addEventListener("online", () => {
