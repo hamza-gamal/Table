@@ -1018,19 +1018,22 @@ html[dir="rtl"] .ng-arrow { transform: rotate(180deg); }
   color: inherit;
 }
 
-/* Grid Viewport (Clean Note-style Flexible Table Card) */
+/* Grid Viewport & Horizontal/Vertical Scroll across LTR & RTL */
 .grid-viewport {
   flex: 1;
+  min-width: 0;
   overflow: auto;
   padding: 20px;
 }
 .sheet-card-frame {
   display: block;
   width: 100%;
+  max-width: 100%;
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 14px;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
   transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }

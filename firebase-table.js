@@ -318,27 +318,6 @@
     renderTableSsoPrompt(null);
   }
 
-  let deferredInstall = null;
-  window.addEventListener("beforeinstallprompt", e => {
-    e.preventDefault();
-    deferredInstall = e;
-    if (window.matchMedia?.("(display-mode: standalone)")?.matches || document.getElementById("codevPwaPill")) return;
-    const isAr = (document.documentElement.lang || localStorage.getItem("table_hub_lang")) === "ar";
-    const pill = document.createElement("button");
-    pill.id = "codevPwaPill";
-    pill.type = "button";
-    pill.style.cssText = "position:fixed;bottom:16px;left:16px;z-index:9400;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(225,29,72,0.45);background:#13141b;color:#f4f4f5;border-radius:999px;padding:9px 15px;font:600 12.5px inherit;cursor:pointer;box-shadow:0 12px 28px rgba(0,0,0,0.48);";
-    pill.innerHTML = `<i class="fa-solid fa-download" style="color:#fb7185;"></i><span>${isAr ? "تثبيت التطبيق" : "Install App"}</span>`;
-    pill.addEventListener("click", async () => {
-      if (!deferredInstall) return;
-      deferredInstall.prompt();
-      try { await deferredInstall.userChoice; } catch {}
-      deferredInstall = null;
-      pill.remove();
-    });
-    document.body?.appendChild(pill);
-  });
-
   window.addEventListener("online", () => {
     if (currentUser && !watchUnsub) startWatch(currentUser.uid);
   });

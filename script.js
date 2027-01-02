@@ -616,9 +616,11 @@
   // Clean URL Router (/table/<id> without /g/ or /t/)
   function getGridBasePath() {
     if (window.location.protocol === "file:") return "";
+    const p = window.location.pathname || "/";
+    if (/^\/table(?:\/|$)/i.test(p)) return p.slice(0, 6);
     const host = window.location.hostname.toLowerCase();
     if (host.endsWith("github.io")) {
-      const segs = window.location.pathname.split("/").filter(Boolean);
+      const segs = p.split("/").filter(Boolean);
       return segs.length ? `/${segs[0]}` : "/table";
     }
     return "";
@@ -1345,13 +1347,15 @@
       if (e.shiftKey) { selFocus = { r: nr, c: nc }; }
       else { setSingleSelection(nr, nc); }
       refreshSelectionClasses();
+      sheetTbody.querySelector(`td.sheet-cell[data-r="${nr}"][data-c="${nc}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
     };
     const cur = e.shiftKey ? selFocus : selected;
+    const isRtl = document.documentElement.dir === "rtl";
 
     if (e.key === "ArrowDown") { e.preventDefault(); moveSel(Math.min(maxR, cur.r + 1), cur.c); }
     else if (e.key === "ArrowUp") { e.preventDefault(); moveSel(Math.max(0, cur.r - 1), cur.c); }
-    else if (e.key === "ArrowRight") { e.preventDefault(); moveSel(cur.r, Math.min(maxC, cur.c + 1)); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); moveSel(cur.r, Math.max(0, cur.c - 1)); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); moveSel(cur.r, Math.max(0, Math.min(maxC, cur.c + (isRtl ? -1 : 1)))); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); moveSel(cur.r, Math.max(0, Math.min(maxC, cur.c + (isRtl ? 1 : -1)))); }
     else if (e.key === "Enter") { e.preventDefault(); startEditCell(selected.r, selected.c); }
     else if (e.key === "Delete" || e.key === "Backspace") {
       e.preventDefault();
