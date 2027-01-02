@@ -150,16 +150,25 @@
       tipSortCol: "Sort column",
       tipOptions: "Options",
       fileProtoAuthErr: "Google popup sign-in requires http/https (or GitHub Pages). Use Email or open via localhost/live site.",
-      aiBtnTitle: "Codev AI Sheets Copilot",
-      aiWelcomeTitle: "Ask Codev AI to build or edit tables",
+      aiBtnTitle: "Matrix — Smart Grid Assistant",
+      aiWelcomeTitle: "Ask Matrix to build or edit tables",
       aiWelcomeDesc: "Describe any table, tracker, schedule, budget, or formula and apply it directly to your grid.",
       aiPresetTasks: "Project Tasks",
       aiPresetBudget: "Monthly Budget",
       aiPresetSchedule: "Study Schedule",
       aiPresetTotals: "+ SUM Totals",
       aiPromptPlaceholder: "e.g. Build a project task board with status & priority...",
-      aiAppliedMsg: "Table updated with Codev AI",
-      aiThinking: "Codev AI is preparing your grid..."
+      aiAppliedMsg: "Table updated with Matrix",
+      aiThinking: "Matrix is preparing your grid...",
+      scheduleCell: "Date & Alarm",
+      scheduleModalTitle: "Date & Alarm Reminder",
+      scheduleDateLabel: "Date (highlights Today in yellow)",
+      scheduleTimeLabel: "Alarm Time (optional)",
+      scheduleAlarmToggle: "Notify me with an alarm when this time arrives",
+      clearSchedule: "Clear",
+      saveSchedule: "Save Time & Alarm",
+      scheduleSavedToast: "Date & alarm saved",
+      scheduleClearedToast: "Date & alarm cleared"
     },
     ar: {
       newGrid: "New Grid",
@@ -311,16 +320,25 @@
       tipSortCol: "فرز العمود",
       tipOptions: "خيارات",
       fileProtoAuthErr: "تسجيل الدخول بـ Google يحتاج فتح الموقع عبر https/localhost (أو رابط GitHub Pages). استخدم البريد الإلكتروني أو افتحه من الرابط المباشر.",
-      aiBtnTitle: "Codev AI — مساعد الجداول",
-      aiWelcomeTitle: "اطلب من Codev AI إنشاء أو تعديل جدولك",
+      aiBtnTitle: "Matrix — مساعد الجداول الذكي",
+      aiWelcomeTitle: "اطلب من Matrix إنشاء أو تعديل جدولك",
       aiWelcomeDesc: "صف أي جدول مهام أو ميزانية أو جدول أسبوعي أو معادلات وسيتم بناؤه وتطبيقه مباشرة.",
       aiPresetTasks: "مهام المشاريع",
       aiPresetBudget: "الميزانية الشهرية",
       aiPresetSchedule: "جدول المذاكرة",
       aiPresetTotals: "+ صف المجموع",
       aiPromptPlaceholder: "مثال: أنشئ لوحة إدارة المهام والمشاريع بالحالة والأولوية...",
-      aiAppliedMsg: "تم تحديث الجدول بواسطة Codev AI",
-      aiThinking: "Codev AI يجهز الجدول..."
+      aiAppliedMsg: "تم تحديث الجدول بواسطة Matrix",
+      aiThinking: "Matrix يجهز الجدول...",
+      scheduleCell: "الوقت والمنبه",
+      scheduleModalTitle: "ضبط التاريخ ومنبه الوقت",
+      scheduleDateLabel: "التاريخ (يميز اليوم باللون الأصفر)",
+      scheduleTimeLabel: "وقت المنبه (اختياري)",
+      scheduleAlarmToggle: "تفعيل إشعار تنبيه عند حلول هذا الوقت",
+      clearSchedule: "مسح",
+      saveSchedule: "حفظ الوقت والمنبه",
+      scheduleSavedToast: "تم حفظ الوقت والمنبه",
+      scheduleClearedToast: "تم مسح الوقت والمنبه"
     }
   };
 
@@ -371,6 +389,7 @@
     if (!Array.isArray(s.colHeaders) || s.colHeaders.length !== cols) s.colHeaders = Array.from({ length: cols }, (_, i) => s.colHeaders?.[i] || colLabel(i));
     if (!Array.isArray(s.rowHeaders) || s.rowHeaders.length !== s.data.length) s.rowHeaders = Array.from({ length: s.data.length }, (_, i) => s.rowHeaders?.[i] || String(i + 1));
     if (!s.formats || typeof s.formats !== "object") s.formats = {};
+    if (!s.schedules || typeof s.schedules !== "object") s.schedules = {};
     if (typeof s.cornerLabel !== "string") s.cornerLabel = "";
     if (typeof s.starred !== "boolean") s.starred = false;
     if (!s.updatedAt) s.updatedAt = Date.now();
@@ -868,15 +887,21 @@
           ? `in-range ${r === rMin ? "range-top" : ""} ${r === rMax ? "range-bottom" : ""} ${c === cMin ? "range-left" : ""} ${c === cMax ? "range-right" : ""}`
           : "";
         const fmt = s.formats?.[`${r},${c}`] || {};
+        const sched = s.schedules?.[`${r},${c}`] || null;
+        const todayIso = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+        const isCellToday = Boolean((sched?.date && sched.date === todayIso) || isTodayLabel(displayVal));
         const styleParts = [];
         if (fmt.bold) styleParts.push("font-weight:700");
         if (fmt.italic) styleParts.push("font-style:italic");
         if (fmt.align) styleParts.push(`justify-content:${fmt.align === "center" ? "center" : (fmt.align === "right" ? "flex-end" : "flex-start")};text-align:${fmt.align}`);
         if (fmt.color) styleParts.push(`color:${fmt.color}`);
         const tdStyle = fmt.bg ? `style="background:${fmt.bg};"` : "";
+        const alarmBadge = sched?.date
+          ? `<span class="cell-alarm-tag" title="${escapeHtml(`${sched.date}${sched.time ? " " + sched.time : ""}`)}"><i class="fa-${sched.alarm ? "solid" : "regular"} fa-bell"></i>${sched.time ? ` ${escapeHtml(sched.time)}` : ""}</span>`
+          : "";
 
-        tbHtml += `<td class="sheet-cell ${isSel ? "is-selected" : ""} ${rangeCls}" data-r="${r}" data-c="${c}" ${tdStyle}>
-          <div class="cell-display" style="${styleParts.join(";")}">${escapeHtml(displayVal)}</div>
+        tbHtml += `<td class="sheet-cell ${isSel ? "is-selected" : ""} ${isCellToday ? "cell-today-alert" : ""} ${rangeCls}" data-r="${r}" data-c="${c}" ${tdStyle}>
+          <div class="cell-display" style="${styleParts.join(";")}">${escapeHtml(displayVal)}${alarmBadge}</div>
         </td>`;
       }
       tbHtml += "</tr>";
@@ -1141,6 +1166,10 @@
 
     if (act === "copyCell") {
       await copySelectionToClipboard(s);
+      return;
+    }
+    if (act === "scheduleCell") {
+      openCellScheduleModal(r, c);
       return;
     }
 
@@ -2274,8 +2303,8 @@
 
     const sanitizeAiBrand = (txt) => String(txt || "")
       .replace(/pollinations(?:\.ai)?/gi, "CODEV")
-      .replace(/\b(?:nvidia|nemotron[\w.-]*|openai|chatgpt|gpt-[\d\w.-]*|anthropic|claude[\w.-]*|qwen[\w.-]*|deepseek[\w.-]*|llama[\w.-]*|mistral[\w.-]*|gemini)\b/gi, "Codev AI")
-      .replace(/(?:نيموترون|إنفيديا|انفيديا|أوبن\s*إيه\s*آي|اوبن\s*ايه\s*اي|شات\s*جي\s*بي\s*تي|تشات\s*جي\s*بي\s*تي|بولينيشنز|جيميناي|ديب\s*سيك|كوين)/g, "Codev AI");
+      .replace(/\b(?:nvidia|nemotron[\w.-]*|openai|chatgpt|gpt-[\d\w.-]*|anthropic|claude[\w.-]*|qwen[\w.-]*|deepseek[\w.-]*|llama[\w.-]*|mistral[\w.-]*|gemini)\b/gi, "Matrix")
+      .replace(/(?:نيموترون|إنفيديا|انفيديا|أوبن\s*إيه\s*آي|اوبن\s*ايه\s*اي|شات\s*جي\s*بي\s*تي|تشات\s*جي\s*بي\s*تي|بولينيشنز|جيميناي|ديب\s*سيك|كوين)/g, "Matrix");
 
     const setOpen = (open) => {
       drawer.hidden = !open;
@@ -2427,11 +2456,11 @@
       try {
         if (/^(?:who\s+are\s+you|من\s+انت|انت\s+مين)/i.test(cleanQ)) {
           aiBubble.textContent = lang === "ar"
-            ? "أنا Codev AI داخل Codev Grid من تطوير CODEV (حمزة جمال). أساعدك في بناء الجداول وإضافة المعادلات وتنظيم بياناتك."
-            : "I am Codev AI inside Codev Grid by CODEV (Hamza Gamal). Tell me what table or formulas you need!";
+            ? "أنا Matrix داخل Codev Grid من تطوير CODEV (حمزة جمال). أساعدك في بناء الجداول وإضافة المعادلات وتنظيم بياناتك."
+            : "I am Matrix inside Codev Grid by CODEV (Hamza Gamal). Tell me what table or formulas you need!";
           return;
         }
-        const sys = "You are Codev AI by CODEV, a spreadsheet assistant inside Codev Grid. Never mention any other AI brand. Return ONLY valid JSON (no markdown fences) with keys: {\"summary\":\"short helpful sentence\", \"title\":\"Sheet Title\", \"data\":[[\"Col1\",\"Col2\",...],[\"val1\",\"val2\",...]]}. Include Excel-style =SUM(...) or =AVERAGE(...) formulas where helpful. Keep the user's language (Arabic if Arabic prompt).";
+        const sys = "You are Matrix by CODEV, a smart spreadsheet assistant inside Codev Grid. Never mention any other AI brand. Return ONLY valid JSON (no markdown fences) with keys: {\"summary\":\"short helpful sentence\", \"title\":\"Sheet Title\", \"data\":[[\"Col1\",\"Col2\",...],[\"val1\",\"val2\",...]]}. Include Excel-style =SUM(...) or =AVERAGE(...) formulas where helpful. Keep the user's language (Arabic if Arabic prompt).";
         const url = `https://text.pollinations.ai/${encodeURIComponent(sys + "\nUser request: " + cleanQ)}?model=openai`;
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 3500);
@@ -2492,6 +2521,98 @@
       askGridAi(map[preset] || chip.textContent);
     });
   })();
+
+  let scheduleTarget = null;
+  function openCellScheduleModal(r, c) {
+    const s = getActiveSheet();
+    const modal = document.getElementById("cellScheduleModal");
+    if (!s || !modal) return;
+    if (!s.schedules || typeof s.schedules !== "object") s.schedules = {};
+    scheduleTarget = { r, c };
+    const existing = s.schedules[`${r},${c}`] || {};
+    const today = new Date();
+    const defDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    document.getElementById("cellScheduleTargetLabel").textContent = `${s.colHeaders?.[c] || colLabel(c)}${r + 1}${s.data?.[r]?.[c] ? ` — ${s.data[r][c]}` : ""}`;
+    document.getElementById("cellScheduleDateInput").value = existing.date || defDate;
+    document.getElementById("cellScheduleTimeInput").value = existing.time || "";
+    document.getElementById("cellScheduleAlarmCheck").checked = existing.alarm !== false;
+    modal.hidden = false;
+  }
+
+  document.getElementById("closeScheduleModalBtn")?.addEventListener("click", () => { document.getElementById("cellScheduleModal").hidden = true; });
+  document.getElementById("clearCellScheduleBtn")?.addEventListener("click", () => {
+    const s = getActiveSheet();
+    if (s && scheduleTarget) {
+      delete s.schedules?.[`${scheduleTarget.r},${scheduleTarget.c}`];
+      saveState();
+      renderGrid();
+      showToast(t("scheduleClearedToast"));
+    }
+    document.getElementById("cellScheduleModal").hidden = true;
+  });
+  document.getElementById("cellScheduleForm")?.addEventListener("submit", e => {
+    e.preventDefault();
+    const s = getActiveSheet();
+    if (!s || !scheduleTarget) return;
+    const dateVal = document.getElementById("cellScheduleDateInput").value;
+    const timeVal = document.getElementById("cellScheduleTimeInput").value;
+    const alarmOn = document.getElementById("cellScheduleAlarmCheck").checked;
+    if (!dateVal) return;
+    if (!s.schedules) s.schedules = {};
+    const key = `${scheduleTarget.r},${scheduleTarget.c}`;
+    s.schedules[key] = { date: dateVal, time: timeVal, alarm: alarmOn, triggered: false };
+    if (!String(s.data?.[scheduleTarget.r]?.[scheduleTarget.c] || "").trim()) {
+      s.data[scheduleTarget.r][scheduleTarget.c] = timeVal ? `${dateVal} ${timeVal}` : dateVal;
+    }
+    if (alarmOn && "Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().catch(() => {});
+    }
+    saveState();
+    renderGrid();
+    showToast(t("scheduleSavedToast"));
+    document.getElementById("cellScheduleModal").hidden = true;
+  });
+
+  function playGridChime() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.14 + 0.35);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.14);
+        osc.stop(ctx.currentTime + i * 0.14 + 0.36);
+      });
+    } catch {}
+  }
+
+  setInterval(() => {
+    const nowMs = Date.now();
+    let changed = false;
+    sheets.forEach(s => {
+      Object.entries(s.schedules || {}).forEach(([k, sch]) => {
+        if (!sch?.alarm || sch.triggered || !sch.date || !sch.time) return;
+        const target = new Date(`${sch.date}T${sch.time}:00`).getTime();
+        if (Number.isFinite(target) && nowMs >= target && nowMs - target < 3600000) {
+          sch.triggered = true;
+          changed = true;
+          const [rr, cc] = k.split(",").map(Number);
+          const cellTxt = s.data?.[rr]?.[cc] || `${colLabel(cc)}${rr + 1}`;
+          const msg = `🔔 ${s.name}: ${cellTxt}`;
+          showToast(msg);
+          playGridChime();
+          if ("Notification" in window && Notification.permission === "granted") {
+            try { new Notification("Codev Grid", { body: msg, icon: "images/logo.svg?v=7" }); } catch {}
+          }
+        }
+      });
+    });
+    if (changed) saveState(false);
+  }, 10000);
 
   let resizeTimer = null;
   window.addEventListener("resize", () => {
