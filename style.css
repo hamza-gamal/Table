@@ -1709,10 +1709,22 @@ body[data-theme="light"] .toast-undo-btn { background: #fef2f2; border-color: #f
   .sidebar-rail, .sidebar-resize-handle { display: none !important; }
   .topbar { display: flex; }
   .all-tables-view { padding: 16px 14px; }
-  .single-editor-navbar { flex-wrap: wrap; padding: 8px 12px; gap: 6px; }
-  .nav-left-group { width: 100%; justify-content: space-between; }
-  .sheet-title-input { flex: 1; width: auto; max-width: none; font-size: 0.94rem; }
-  .nav-format-group { width: 100%; padding-bottom: 2px; }
+  .single-editor-navbar { flex-wrap: wrap; padding: 8px 10px 5px; gap: 6px; }
+  .nav-left-group { width: 100%; min-width: 0; justify-content: space-between; gap: 5px; }
+  .sheet-title-input { flex: 1 1 auto; width: auto; min-width: 0; max-width: none; font-size: 0.94rem; }
+  .nav-format-group {
+    width: 100%;
+    flex: 0 0 100%;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 2px 1px 8px;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav-format-group > * { flex: 0 0 auto; }
+  .nav-format-group .tb-icon-btn,
+  .nav-left-group .icon-btn { min-width: 34px; min-height: 34px; }
+  .nav-format-group .grid-ai-toggle-btn { min-width: 94px !important; flex-shrink: 0; }
   .nav-right-group { display: none; }
   .grid-viewport { padding: 10px; }
   .sheet-dims-badge { display: none !important; }
